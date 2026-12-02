@@ -19949,6 +19949,9 @@ date,observed,forecast_value,lead,run,ic,forecast,threshold_mm,hits,misses,false
 2026-12-01,gridded-max,max,Day 1,00 UTC run,2026-12-01T00:00,NCUM-G,64.5,0,0,2,740
 2026-12-01,gridded-max,max,Day 1,00 UTC run,2026-12-01T00:00,NCUM-G,115.6,0,0,0,742
 2026-12-01,gridded-max,max,Day 1,00 UTC run,2026-12-01T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-01,gridded-max,max,Day 1,00 UTC run,2026-12-01T00:00,NOAA AIGFS,64.5,0,0,0,742
+2026-12-01,gridded-max,max,Day 1,00 UTC run,2026-12-01T00:00,NOAA AIGFS,115.6,0,0,0,742
+2026-12-01,gridded-max,max,Day 1,00 UTC run,2026-12-01T00:00,NOAA AIGFS,204.5,0,0,0,742
 2026-12-01,gridded-max,max,Day 1,12 UTC run,2026-11-30T12:00,CMC GDPS,64.5,0,0,1,741
 2026-12-01,gridded-max,max,Day 1,12 UTC run,2026-11-30T12:00,CMC GDPS,115.6,0,0,0,742
 2026-12-01,gridded-max,max,Day 1,12 UTC run,2026-11-30T12:00,CMC GDPS,204.5,0,0,0,742
@@ -20144,6 +20147,9 @@ date,observed,forecast_value,lead,run,ic,forecast,threshold_mm,hits,misses,false
 2026-12-01,gridded-max,mean,Day 1,00 UTC run,2026-12-01T00:00,NCUM-G,64.5,0,0,0,742
 2026-12-01,gridded-max,mean,Day 1,00 UTC run,2026-12-01T00:00,NCUM-G,115.6,0,0,0,742
 2026-12-01,gridded-max,mean,Day 1,00 UTC run,2026-12-01T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-01,gridded-max,mean,Day 1,00 UTC run,2026-12-01T00:00,NOAA AIGFS,64.5,0,0,0,742
+2026-12-01,gridded-max,mean,Day 1,00 UTC run,2026-12-01T00:00,NOAA AIGFS,115.6,0,0,0,742
+2026-12-01,gridded-max,mean,Day 1,00 UTC run,2026-12-01T00:00,NOAA AIGFS,204.5,0,0,0,742
 2026-12-01,gridded-max,mean,Day 1,12 UTC run,2026-11-30T12:00,CMC GDPS,64.5,0,0,0,742
 2026-12-01,gridded-max,mean,Day 1,12 UTC run,2026-11-30T12:00,CMC GDPS,115.6,0,0,0,742
 2026-12-01,gridded-max,mean,Day 1,12 UTC run,2026-11-30T12:00,CMC GDPS,204.5,0,0,0,742
@@ -20339,6 +20345,9 @@ date,observed,forecast_value,lead,run,ic,forecast,threshold_mm,hits,misses,false
 2026-12-01,gridded-mean,max,Day 1,00 UTC run,2026-12-01T00:00,NCUM-G,64.5,0,0,2,740
 2026-12-01,gridded-mean,max,Day 1,00 UTC run,2026-12-01T00:00,NCUM-G,115.6,0,0,0,742
 2026-12-01,gridded-mean,max,Day 1,00 UTC run,2026-12-01T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-01,gridded-mean,max,Day 1,00 UTC run,2026-12-01T00:00,NOAA AIGFS,64.5,0,0,0,742
+2026-12-01,gridded-mean,max,Day 1,00 UTC run,2026-12-01T00:00,NOAA AIGFS,115.6,0,0,0,742
+2026-12-01,gridded-mean,max,Day 1,00 UTC run,2026-12-01T00:00,NOAA AIGFS,204.5,0,0,0,742
 2026-12-01,gridded-mean,max,Day 1,12 UTC run,2026-11-30T12:00,CMC GDPS,64.5,0,0,1,741
 2026-12-01,gridded-mean,max,Day 1,12 UTC run,2026-11-30T12:00,CMC GDPS,115.6,0,0,0,742
 2026-12-01,gridded-mean,max,Day 1,12 UTC run,2026-11-30T12:00,CMC GDPS,204.5,0,0,0,742
@@ -20534,6 +20543,9 @@ date,observed,forecast_value,lead,run,ic,forecast,threshold_mm,hits,misses,false
 2026-12-01,gridded-mean,mean,Day 1,00 UTC run,2026-12-01T00:00,NCUM-G,64.5,0,0,0,742
 2026-12-01,gridded-mean,mean,Day 1,00 UTC run,2026-12-01T00:00,NCUM-G,115.6,0,0,0,742
 2026-12-01,gridded-mean,mean,Day 1,00 UTC run,2026-12-01T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-01,gridded-mean,mean,Day 1,00 UTC run,2026-12-01T00:00,NOAA AIGFS,64.5,0,0,0,742
+2026-12-01,gridded-mean,mean,Day 1,00 UTC run,2026-12-01T00:00,NOAA AIGFS,115.6,0,0,0,742
+2026-12-01,gridded-mean,mean,Day 1,00 UTC run,2026-12-01T00:00,NOAA AIGFS,204.5,0,0,0,742
 2026-12-01,gridded-mean,mean,Day 1,12 UTC run,2026-11-30T12:00,CMC GDPS,64.5,0,0,0,742
 2026-12-01,gridded-mean,mean,Day 1,12 UTC run,2026-11-30T12:00,CMC GDPS,115.6,0,0,0,742
 2026-12-01,gridded-mean,mean,Day 1,12 UTC run,2026-11-30T12:00,CMC GDPS,204.5,0,0,0,742
