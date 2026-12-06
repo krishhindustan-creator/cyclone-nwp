@@ -432,6 +432,22 @@ def _sfc_positions(out, gh, branch, remote):
     for k, (la, lo) in COORDS.items(): pos.setdefault(k, (la, lo, k))
     return pos
 
+_GEO = {}
+def geo_boxes():
+    """Where the map lies inside each kind of picture (figure fractions x0, y0, x1, y1) - for the lat/lon readout."""
+    if not _GEO:
+        import matplotlib; matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        import rsrw_surface as SF
+        ccrs, _ = _cartopy()
+        for k, (fs, dpi, rect) in {'up': ((12, 11.6), 150, [0.04, 0.10, 0.92, 0.82]),
+                                   'sfc': (SF.FIGSIZE, SF.DPI, SF.AX_RECT)}.items():
+            fig = plt.figure(figsize=fs, dpi=dpi); ax = fig.add_axes(rect, projection=ccrs.PlateCarree())
+            ax.set_extent(EXTENT, ccrs.PlateCarree()); fig.canvas.draw(); q = ax.get_position(); plt.close(fig)
+            _GEO[k] = [round(float(v), 5) for v in (q.x0, q.y0, q.x1, q.y1)]
+        _GEO['ext'] = EXTENT
+    return _GEO
+
 SFC_VERSION = 'layers-1'   # change to redraw every surface layer
 
 def _layer(out, gh, branch, remote, slot, kind, data, source):
@@ -546,7 +562,7 @@ def extra_files(out, gh, branch):
         v['lv'] = (['sfc'] if v['syn'] or v['met'] else []) + [L for L in LEVELS if have(str(L))]
     ip = os.path.join(out, WEB_DIR, 'index.json'); os.makedirs(os.path.dirname(ip), exist_ok=True)
     try: geo = geo_boxes()
-    except Exception: geo = {}
+    except Exception as e: geo = {}; print(f"  map frame for the lat/lon readout not worked out ({e})")
     json.dump({'levels': LEVELS, 'slots': slots, 'archive': dict(sorted(ARCHIVED.items())), 'keep': KEEP_DAYS, 'geo': geo},
               open(ip, 'w'), separators=(',', ':'))
     files['winds/index.json'] = ip
@@ -584,6 +600,7 @@ main#wind [hidden]{display:none!important}
 #wdimg{display:block;width:100%;background:#fff;border:1px solid var(--line);border-radius:6px;user-select:none;-webkit-user-drag:none}
 #wdsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .wdlayer{position:absolute;left:0;top:0;width:100%;pointer-events:none;border:1px solid transparent}
+svg.wdlayer{height:100%;overflow:visible}
 .wdsfc{display:inline-flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px 10px;background:var(--card)}
 .wdsfc label{display:inline-flex;gap:5px;align-items:center;cursor:pointer;font-weight:600}
 #wdsvg.draw{cursor:crosshair;touch-action:none}
@@ -598,7 +615,7 @@ MAIN = r"""<main id="wind" hidden><div id="wdbox"><div class="wdbar"><b>Charts f
 <select id="wdday" aria-label="Date"></select>
 <span class="seg" style="display:inline-flex" id="wdhrs"></span>
 <span class="wdlev" id="wdlev"></span>
-<span class="wdsfc" id="wdsfcopt" hidden><label><input type="checkbox" id="wdsyn"> SYNOP <span class="mut" id="wdsynn"></span></label><label><input type="checkbox" id="wdmet"> METAR <span class="mut" id="wdmetn"></span></label></span>
+<span class="wdsfc" id="wdsfcopt" hidden><select id="wdprm" aria-label="Parameter" title="Show one parameter for analysis (isobars, isotherms ...)"></select><label><input type="checkbox" id="wdsyn"> SYNOP <span class="mut" id="wdsynn"></span></label><label><input type="checkbox" id="wdmet"> METAR <span class="mut" id="wdmetn"></span></label></span>
 <a class="wddl" id="wdopen" target="_blank" rel="noopener">Open map</a></div>
 <div class="mut" id="wdinfo" style="margin-bottom:8px"></div>
 <div class="wdtools" id="wdtools">
@@ -636,7 +653,7 @@ MAIN = r"""<main id="wind" hidden><div id="wdbox"><div class="wdbar"><b>Charts f
 </div>
 <div class="wdhelp" id="wdhelp"></div>
 <div id="wdview"><div class="wdzoom"><button id="wdzin" title="Zoom in (or mouse wheel / pinch)">＋</button><button id="wdzout" title="Zoom out">−</button><button id="wdzfit" title="Whole map">⤢</button></div><div class="wdll" id="wdll"></div>
-<div id="wdwrap"><img id="wdimg" alt="Chart" draggable="false"><img id="wdl_sfc" class="wdlayer" alt="" draggable="false" hidden><img id="wdl_met" class="wdlayer" alt="" draggable="false" hidden><svg id="wdsvg" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
+<div id="wdwrap"><img id="wdimg" alt="Chart" draggable="false"><img id="wdl_sfc" class="wdlayer" alt="" draggable="false" hidden><img id="wdl_met" class="wdlayer" alt="" draggable="false" hidden><svg id="wdpar" class="wdlayer" xmlns="http://www.w3.org/2000/svg" hidden></svg><svg id="wdsvg" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
 <div class="empty" id="wdempty" hidden>No wind charts yet. They appear after the next scheduled T-phi update.</div>
 <div class="wdarch" id="wdarch"></div></div></main>
 """
@@ -647,6 +664,11 @@ JS = r"""<script>
   const NS='http://www.w3.org/2000/svg';
   let I=null, day=null, hr='00', lev=null, busy=false, prevKey=null, mode='wind'; const HRS=['00','03','06','09','12','15','18','21'];
   let SF={syn:true,met:true}; try{SF=Object.assign(SF,JSON.parse(localStorage.getItem('rsrwsfc')||'{}'))}catch(e){}
+  const PRMS=[['full','Full station plot'],['wind','Wind'],['p','MSL pressure'],['dp24','24-h pressure change'],['t','Temperature'],
+    ['tx','Maximum temperature'],['tn','Minimum temperature'],['td','Dew point'],['rh','Relative humidity'],['rr24','24-h rainfall'],
+    ['vis','Visibility'],['N','Total cloud']];
+  const prmName=k=>(PRMS.find(x=>x[0]===k)||[k,k])[1];
+  let PRM='full'; try{PRM=localStorage.getItem('rsrwprm')||'full'}catch(e){} if(!PRMS.some(x=>x[0]===PRM)) PRM='full';
   const fmt=d=>(+d.slice(6))+' '+MON[+d.slice(4,6)-1]+' '+d.slice(0,4);
   const slot=()=>day+'_'+hr, S=()=>(I&&I.slots)||{};
   function levels(){const s=S()[slot()]; return s?s.lv.map(String):[]}
@@ -667,7 +689,7 @@ JS = r"""<script>
     erase:'Eraser: click any line, symbol or text you drew to remove it.'};
   let tool='none', col='#111111', objs=[], undo=[], redo=[], hidden=false, cur=null;
   const W=()=>g('wdimg').naturalWidth||1800, H=()=>g('wdimg').naturalHeight||1740;
-  const key=()=>'wdann:'+slot()+':'+lev;
+  const key=()=>'wdann:'+slot()+':'+lev+(lev==='sfc'&&PRM!=='full'?'~'+PRM:'');
   const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch(e){return []}};
   function store(){try{objs.length?localStorage.setItem(key(),JSON.stringify(objs)):localStorage.removeItem(key())}catch(e){}}
   function change(fn){undo.push(JSON.stringify(objs)); if(undo.length>100) undo.shift(); redo=[]; fn(); store(); render()}
@@ -760,7 +782,7 @@ JS = r"""<script>
   g('wdcopy').onclick=()=>{
     const ks=Object.keys(S()).sort(), i=ks.indexOf(slot());
     let pk=null; for(let j=i-1;j>=0;j--){if(S()[ks[j]].lv.map(String).includes(lev)){pk=ks[j]; break}}
-    const prevAsc=pk?'wdann:'+pk+':'+lev:null, nm=k=>{const q=k.split(':'); return (q[2]==='sfc'?'surface':q[2]+' hPa')+', '+q[1].replace('_',' ')+' UTC'};
+    const prevAsc=pk?'wdann:'+pk+':'+lev+(lev==='sfc'&&PRM!=='full'?'~'+PRM:''):null, nm=k=>{const q=k.split(':'); return (q[2].startsWith('sfc')?'surface'+(q[2].includes('~')?' '+prmName(q[2].split('~')[1]):''):q[2]+' hPa')+', '+q[1].replace('_',' ')+' UTC'};
     const opts=[]; if(prevKey&&prevKey!==key()&&load(prevKey).length) opts.push(['1',prevKey,'the map you looked at before ('+nm(prevKey)+')']);
     if(prevAsc&&load(prevAsc).length) opts.push([String(opts.length+1),prevAsc,'the same level of the previous chart ('+nm(prevAsc)+')']);
     if(!opts.length){alert('Nothing to copy: the map you looked at before and the previous ascent at this level have no drawing.'); return}
@@ -772,9 +794,10 @@ JS = r"""<script>
     x.drawImage(img,0,0);
     if(lev==='sfc'){['wdl_sfc','wdl_met'].forEach(id=>{const el=g(id); if(!el.hidden&&el.complete&&el.naturalWidth) x.drawImage(el,0,0,W(),H())});
       x.fillStyle='#445566'; x.font=Math.round(W()/107)+'px "Segoe UI",Arial,sans-serif'; x.fillText(caption(),Math.round(W()*0.035),Math.round(H()*0.062))}
-    const src='<svg xmlns="'+NS+'" width="'+W()+'" height="'+H()+'" viewBox="0 0 '+W()+' '+H()+'">'+objs.map(svgOf).join('').replace(/<path class="hit"[^>]*\/>|<circle class="hit"[^>]*\/>/g,'')+'</svg>';
+    const pv=(lev==='sfc'&&!g('wdpar').hasAttribute('hidden'))?g('wdpar').innerHTML:'';
+    const src='<svg xmlns="'+NS+'" width="'+W()+'" height="'+H()+'" viewBox="0 0 '+W()+' '+H()+'">'+pv+objs.map(svgOf).join('').replace(/<path class="hit"[^>]*\/>|<circle class="hit"[^>]*\/>/g,'')+'</svg>';
     const im=new Image(); im.onload=()=>{x.drawImage(im,0,0); cv.toBlob(b=>{const a=document.createElement('a'); a.href=URL.createObjectURL(b);
-      a.download=(lev==='sfc'?'surface_'+(SF.syn&&!SF.met?'synop_':!SF.syn&&SF.met?'metar_':''):'upper_air_'+lev+'hPa_')+slot()+'UTC'+(objs.length?'_analysed':'')+'.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')};
+      a.download=(lev==='sfc'?'surface_'+(PRM!=='full'?PRM+'_':'')+(SF.syn&&!SF.met?'synop_':!SF.syn&&SF.met?'metar_':''):'upper_air_'+lev+'hPa_')+slot()+'UTC'+(objs.length?'_analysed':'')+'.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')};
     im.onerror=()=>alert('Sorry, the drawing could not be added to the PNG.');
     im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)};
   g('wdexp').onclick=()=>{const all={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(k&&k.startsWith('wdann:')) all[k]=load(k)}
@@ -810,9 +833,11 @@ JS = r"""<script>
     g('wdlev').hidden=mode==='metar'; g('wdsfcopt').hidden=!sfc;
     g('wdsyn').checked=SF.syn; g('wdmet').checked=SF.met; g('wdsyn').disabled=!s0.syn; g('wdmet').disabled=!s0.met;
     g('wdsynn').textContent=s0.syn?'('+(s0.sy||'?')+')':'(none)'; g('wdmetn').textContent=s0.met?'('+(s0.me||'?')+')':'(none)';
+    const full=PRM==='full';
     [['wdl_sfc','sfc',s0.syn&&SF.syn],['wdl_met','metar',s0.met&&SF.met]].forEach(([id,k,on])=>{const el=g(id);
-      el.hidden=!(sfc&&on); if(sfc&&on){const u='winds/'+slot()+'Z/'+k+'.png'+v; if(el.getAttribute('src')!==u) el.src=u}});
-    if(prevKey!==key()){ if(g('wdimg').dataset.k&&g('wdimg').dataset.k!==key()) prevKey=g('wdimg').dataset.k;
+      el.hidden=!(sfc&&on&&full); if(sfc&&on&&full){const u='winds/'+slot()+'Z/'+k+'.png'+v; if(el.getAttribute('src')!==u) el.src=u}});
+    g('wdprm').value=PRM; g('wdpar').toggleAttribute('hidden',!(sfc&&!full)); if(sfc&&!full) paramView();
+    if(g('wdimg').dataset.k!==key()){ if(g('wdimg').dataset.k) prevKey=g('wdimg').dataset.k;
       g('wdimg').dataset.k=key(); objs=load(key()); undo=[]; redo=[]; cur=null}
     if(g('wdimg').getAttribute('src')!==f){g('wdimg').src=f} g('wdopen').href=f; g('wdopen').hidden=sfc;
     const s=s0; g('wdinfo').textContent=(sfc?caption():
@@ -854,9 +879,57 @@ JS = r"""<script>
     const lo=E[0]+(fx-b[0])/(b[2]-b[0])*(E[1]-E[0]), la=E[2]+(fy-b[1])/(b[3]-b[1])*(E[3]-E[2]);
     g('wdll').textContent=la.toFixed(2)+'°N  '+lo.toFixed(2)+'°E'+(Z.s>1?'  ·  zoom ×'+Z.s.toFixed(1):'')}
   new ResizeObserver(()=>clampZ()).observe(view);
+  // ------------------------------------------------------------ one surface parameter, drawn here from the observations
+  g('wdprm').innerHTML=PRMS.map(x=>'<option value="'+x[0]+'">'+x[1]+'</option>').join('');
+  g('wdprm').onchange=()=>{PRM=g('wdprm').value; try{localStorage.setItem('rsrwprm',PRM)}catch(e){} draw()};
+  const OBS={};
+  function obs(k){const u='winds/'+slot()+'Z/'+k+'.json?v='+(I.v||'');
+    if(!OBS[u]) OBS[u]=fetch(u).then(r=>r.ok?r.json():{stations:{}}).then(j=>j.stations||{}).catch(()=>({}));
+    return OBS[u]}
+  const rh=(t,td)=>Math.round(100*Math.exp(17.625*td/(243.04+td))/Math.exp(17.625*t/(243.04+t)));
+  function val(r,k){
+    if(k==='rh') return (r.t!=null&&r.td!=null)?rh(r.t,r.td):null;
+    const v=r[k]; return v==null?null:v}
+  function fmtv(k,v){
+    if(k==='p') return v.toFixed(1);
+    if(k==='dp24') return (v>0?'+':'')+v.toFixed(1);
+    if(k==='tx'||k==='tn') return v.toFixed(1);
+    if(k==='t'||k==='td') return v.toFixed(0);
+    if(k==='rh') return v+'%';
+    if(k==='rr24') return v===0?'0':v<1?v.toFixed(1):v.toFixed(0);
+    if(k==='vis') return v<1?(v*1000).toFixed(0)+'m':v<10?v.toFixed(1):v.toFixed(0);
+    return String(v)}
+  const PCOL={p:'#1f4e9a',dp24:'#7b1fa2',t:'#c0392b',tx:'#b71c1c',tn:'#0d47a1',td:'#1a7a3a',rh:'#00695c',rr24:'#1565c0',vis:'#5d4037',N:'#333'};
+  function barb(x,y,wd,ws,c){
+    if(ws<2.5) return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="7" fill="none" stroke="'+c+'" stroke-width="2"/>';
+    const L=44, a=wd*Math.PI/180, sx=Math.sin(a), sy=-Math.cos(a), px=-sy, py=sx; let o='', d=L, n=Math.round(ws/5)*5;
+    const P=(t)=>[x+sx*t,y+sy*t], f=v=>v.toFixed(1);
+    let e=P(L); o+='<line x1="'+f(x)+'" y1="'+f(y)+'" x2="'+f(e[0])+'" y2="'+f(e[1])+'" stroke="'+c+'" stroke-width="2.4"/>';
+    while(n>=50){const a1=P(d), a2=P(d-11); o+='<polygon fill="'+c+'" points="'+f(a1[0])+','+f(a1[1])+' '+f(a1[0]+px*19)+','+f(a1[1]+py*19)+' '+f(a2[0])+','+f(a2[1])+'"/>'; d-=14; n-=50}
+    while(n>=10){const a1=P(d); o+='<line x1="'+f(a1[0])+'" y1="'+f(a1[1])+'" x2="'+f(a1[0]+px*19+sx*6)+'" y2="'+f(a1[1]+py*19+sy*6)+'" stroke="'+c+'" stroke-width="2.4"/>'; d-=7; n-=10}
+    if(n>=5){if(d===L) d-=7; const a1=P(d); o+='<line x1="'+f(a1[0])+'" y1="'+f(a1[1])+'" x2="'+f(a1[0]+px*10+sx*3)+'" y2="'+f(a1[1]+py*10+sy*3)+'" stroke="'+c+'" stroke-width="2.4"/>'}
+    return o}
+  let PV=0;
+  function paramView(){
+    const my=++PV, Gb=I&&I.geo&&I.geo.sfc, E=I&&I.geo&&I.geo.ext, sv=g('wdpar'), W0=g('wdimg').naturalWidth||2560, H0=g('wdimg').naturalHeight||2464, s0=S()[slot()]||{};
+    sv.setAttribute('viewBox','0 0 '+W0+' '+H0);
+    if(!Gb){sv.innerHTML=''; return}
+    const xy=r=>[(Gb[0]+(r.lon-E[0])/(E[1]-E[0])*(Gb[2]-Gb[0]))*W0,(1-(Gb[1]+(r.lat-E[2])/(E[3]-E[2])*(Gb[3]-Gb[1])))*H0];
+    const want=[]; if(s0.syn&&SF.syn) want.push(['sfc','#111']); if(s0.met&&SF.met) want.push(['metar','#c0560f']);
+    Promise.all(want.map(([k])=>obs(k))).then(sets=>{ if(my!==PV) return; let o='', n=0;
+      sets.forEach((st,i)=>{const met=want[i][0]==='metar', dot=want[i][1];
+        Object.values(st).forEach(r=>{ if(r.lat==null) return; const [x,y]=xy(r);
+          if(x<Gb[0]*W0||x>Gb[2]*W0||y<(1-Gb[3])*H0||y>(1-Gb[1])*H0) return;
+          if(PRM==='wind'){ if(r.ws==null) return; o+=barb(x,y,r.wd||0,r.ws,met?'#c0560f':'#111'); n++; return}
+          const v=val(r,PRM); if(v==null) return; n++;
+          o+=(met?'<rect x="'+(x-3.5).toFixed(1)+'" y="'+(y-3.5).toFixed(1)+'" width="7" height="7" fill="'+dot+'"/>':'<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="3" fill="'+dot+'"/>')+
+             '<text x="'+(x+5).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" font-size="20" font-family="Segoe UI,Arial,sans-serif" font-weight="600" fill="'+(met?'#c0560f':(PCOL[PRM]||'#111'))+
+             '" stroke="#fff" stroke-width="4.5" paint-order="stroke" stroke-linejoin="round">'+fmtv(PRM,v)+'</text>'})});
+      sv.innerHTML=o; g('wdinfo').textContent=caption()+' · '+n+' values'+(mode==='metar'?'':' · ◀ ▶ keys change level')});
+  }
   function caption(){const s=S()[slot()]||{}, parts=[];
     if(s.syn&&SF.syn) parts.push('SYNOP '+(s.sy||'?')+' stations'); if(s.met&&SF.met) parts.push('METAR '+(s.me||'?')+' stations');
-    return 'Surface · '+hr+' UTC '+fmt(day)+' · '+(parts.join(' + ')||'no station layer selected')}
+    return 'Surface'+(PRM!=='full'?' · '+prmName(PRM):'')+' · '+hr+' UTC '+fmt(day)+' · '+(parts.join(' + ')||'no station layer selected')}
   g('wdsyn').onchange=()=>{SF.syn=g('wdsyn').checked; try{localStorage.setItem('rsrwsfc',JSON.stringify(SF))}catch(e){} draw()};
   g('wdmet').onchange=()=>{SF.met=g('wdmet').checked; try{localStorage.setItem('rsrwsfc',JSON.stringify(SF))}catch(e){} draw()};
   g('wdday').onchange=()=>{day=g('wdday').value; draw()};

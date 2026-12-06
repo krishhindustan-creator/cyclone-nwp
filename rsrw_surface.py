@@ -163,6 +163,12 @@ def decode_synop(text):
     s1, s3 = tk[3:end], (tk[tk.index('333', 3) + 1:] if '333' in tk[3:] else [])
     if len(s1) < 2: return None, None
     rec = {}; ix = s1[0][1] if len(s1[0]) == 5 else '/'
+    vv = s1[0][3:5] if len(s1[0]) == 5 else '//'
+    if vv.isdigit():                                               # horizontal visibility, km
+        v = int(vv)
+        km = v / 10 if v <= 50 else (v - 50 if 56 <= v <= 80 else (30 + (v - 80) * 5 if 81 <= v <= 88 else
+             (70 if v == 89 else {90: 0.04, 91: 0.05, 92: 0.2, 93: 0.5, 94: 1, 95: 2, 96: 4, 97: 10, 98: 20, 99: 50}.get(v))))
+        if km is not None: rec['vis'] = round(km, 2)
     g = s1[1]
     if len(g) == 5:
         if g[0].isdigit(): rec['N'] = int(g[0])
@@ -186,13 +192,42 @@ def decode_synop(text):
             rec['td'] = (-1 if b[0] == '1' else 1) * int(b[1:]) / 10
         elif k == 4 and b[0] in '09' and b.isdigit():
             v = int(b) / 10; rec['p'] = round(v + 1000 if v < 500 else v, 1)
+        elif k == 6 and b[:3].isdigit() and b[3] in '123456789':
+            rr = _rain(b[:3])
+            if rr is not None: rec['rr'], rec['rr_h'] = rr, {'1': 6, '2': 12, '3': 18, '4': 24, '5': 1, '6': 2, '7': 3, '8': 9, '9': 15}[b[3]]
         elif k == 7 and ix in '14' and b[:2].isdigit():
             rec['ww'] = int(b[:2])
+    last = 0
+    for g in s3:                                                   # section 3: max / min temperature, 24-h rainfall
+        if g == '555': break
+        if len(g) != 5 or not g[0].isdigit(): continue
+        k = int(g[0])
+        if k <= last: continue
+        last = k; b = g[1:]
+        if k == 1 and b[0] in '01' and b[1:].isdigit():
+            rec['tx'] = (-1 if b[0] == '1' else 1) * int(b[1:]) / 10
+        elif k == 2 and b[0] in '01' and b[1:].isdigit():
+            rec['tn'] = (-1 if b[0] == '1' else 1) * int(b[1:]) / 10
+        elif k == 6 and b[:3].isdigit() and b[3] in '123456789' and 'rr' not in rec:
+            rr = _rain(b[:3])
+            if rr is not None: rec['rr'], rec['rr_h'] = rr, {'1': 6, '2': 12, '3': 18, '4': 24, '5': 1, '6': 2, '7': 3, '8': 9, '9': 15}[b[3]]
+        elif k == 7 and b.isdigit():
+            rec['rr24'] = 0.0 if b == '9999' else int(b) / 10
     for g in s3:
+        if g == '555': break
         if re.fullmatch(r'5[89]\d{3}', g):
             rec['dp24'] = (1 if g[1] == '8' else -1) * int(g[2:]) / 10; break
+    if 'rr24' not in rec and rec.get('rr_h') == 24: rec['rr24'] = rec['rr']
     if 't' in rec and 'td' in rec and rec['td'] > rec['t'] + 0.5: rec.pop('td')      # obvious coding error
     return idx, rec
+
+
+def _rain(rrr):
+    v = int(rrr)
+    if v <= 988: return float(v)
+    if v == 990: return 0.0                                        # trace
+    if v >= 991: return round((v - 990) / 10, 1)
+    return None
 
 
 def ogimet_hour(when, positions, log=print):
