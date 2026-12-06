@@ -334,7 +334,7 @@ def keep_remote(path):
     """What stays on the web page (GitHub Actions starts empty, so this decides what is kept):
     winds.json (the plotted numbers) of every ascent - always, they are tiny;
     maps - inside KEEP_DAYS, and also older ones until their month is safely in a zip download."""
-    if path == 'winds/sfc_stations.json': return True
+    if path in ('winds/sfc_stations.json', 'winds/sfc_base.png'): return True
     m = re.fullmatch(r'winds/(\d{8})_\d\dZ/([^/]+)', path)
     if not m: return False
     if m[2] == 'winds.json': return True
@@ -425,43 +425,87 @@ def _sfc_positions(out, gh, branch, remote):
                 _SFC_FILES['winds/sfc_stations.json'] = p
         except Exception as e:
             print(f"  surface: station list from WIS2 not available ({str(e)[:100]})")
+    if len(pos) < 100:
+        try:
+            new = SF.isd_positions()
+            if len(new) >= 100:
+                pos.update(new); os.makedirs(os.path.dirname(p), exist_ok=True)
+                json.dump(pos, open(p, 'w'), separators=(',', ':'))
+                _SFC_FILES['winds/sfc_stations.json'] = p
+                print(f"  surface: positions of {len(new)} Indian WMO stations from NOAA's station list")
+        except Exception as e:
+            print(f"  surface: NOAA station list not available ({str(e)[:100]})")
     for k, (la, lo) in COORDS.items(): pos.setdefault(k, (la, lo, k))
     return pos
 
+_GEO = {}
+def geo_boxes():
+    """Where the map lies inside each kind of picture (figure fractions x0, y0, x1, y1) - for the lat/lon readout."""
+    if not _GEO:
+        import matplotlib; matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        import rsrw_surface as SF
+        ccrs, _ = _cartopy()
+        for k, (fs, dpi, rect) in {'up': ((12, 11.6), 150, [0.04, 0.10, 0.92, 0.82]),
+                                   'sfc': (SF.FIGSIZE, SF.DPI, SF.AX_RECT)}.items():
+            fig = plt.figure(figsize=fs, dpi=dpi); ax = fig.add_axes(rect, projection=ccrs.PlateCarree())
+            ax.set_extent(EXTENT, ccrs.PlateCarree()); fig.canvas.draw(); q = ax.get_position(); plt.close(fig)
+            _GEO[k] = [round(float(v), 5) for v in (q.x0, q.y0, q.x1, q.y1)]
+        _GEO['ext'] = EXTENT
+    return _GEO
+
+SFC_VERSION = 'layers-1'   # change to redraw every surface layer
+
+def _layer(out, gh, branch, remote, slot, kind, data, source):
+    """Draw one see-through station layer (kind 'sfc' = SYNOP or 'metar') unless the same data is already on the page."""
+    import rsrw_surface as SF
+    h = hashlib.md5((SFC_VERSION + json.dumps(data, sort_keys=True)).encode()).hexdigest()
+    jweb, pweb = f"winds/{slot}Z/{kind}.json", f"winds/{slot}Z/{kind}.png"
+    if jweb in remote and pweb in remote:
+        try:
+            if (_remote_json(gh, branch, jweb) or {}).get('h') == h: return None          # nothing new
+        except Exception: pass
+    png = os.path.join(out, WEB_DIR, slot + 'Z', kind + '.png')
+    n = SF.draw_layer(data, png, EXTENT, 'METAR' if kind == 'metar' else 'SYNOP')
+    jp = os.path.join(out, WEB_DIR, slot + 'Z', kind + '.json')
+    json.dump({'h': h, 'source': source, 'stations': data}, open(jp, 'w'), separators=(',', ':'))
+    _SFC_FILES[pweb] = png; _SFC_FILES[jweb] = jp
+    return n
+
 def surface_files(out, gh, branch, remote, files, slots):
-    """Surface (SYNOP) charts of the last 30 h of synoptic hours; redrawn only when the reports changed."""
+    """Surface charts of the last 30 h of synoptic hours: one base map and two see-through layers per hour
+    (SYNOP = sfc.png, METAR = metar.png); a layer is redrawn only when its reports changed."""
     import rsrw_surface as SF
     t0 = time.time(); pos = None
+    if 'winds/sfc_base.png' not in remote and 'winds/sfc_base.png' not in _SFC_FILES:
+        bp = os.path.join(out, WEB_DIR, 'sfc_base.png'); SF.draw_base(bp, _geoms(), EXTENT)
+        _SFC_FILES['winds/sfc_base.png'] = bp
     for when in SF.recent_hours():
         slot = when.strftime('%Y%m%d_%H')
         if slot in _SFC_DONE or slot[:8] < _cutoff(): continue
         if time.time() - t0 > SFC_MAX_SECONDS: print("  surface: time is up for this run, the rest next run"); break
         _SFC_DONE.add(slot)
         if pos is None: pos = _sfc_positions(out, gh, branch, remote)
+        e = slots.setdefault(slot, {'lv': [], 'n': 0, 'pb': 0})
         data, source = SF.fetch_hour(when, pos)
-        if len(data) < 20: continue
-        h = hashlib.md5(json.dumps(data, sort_keys=True).encode()).hexdigest()
-        jweb = f"winds/{slot}Z/sfc.json"
-        if jweb in remote and f"winds/{slot}Z/sfc.png" in remote:
+        if len(data) >= 20:
             try:
-                if (_remote_json(gh, branch, jweb) or {}).get('h') == h: continue     # nothing new since last run
-            except Exception: pass
-        png = os.path.join(out, WEB_DIR, slot + 'Z', 'sfc.png')
+                n = _layer(out, gh, branch, remote, slot, 'sfc', data, source)
+                if n is not None: e['sy'] = n; print(f"  surface {slot}: SYNOP layer with {n} stations ({source})")
+            except Exception as ex: print(f"  surface {slot}: SYNOP layer not drawn ({ex})")
         try:
-            n = SF.draw_surface(data, when, source, png, _geoms(), EXTENT)
-        except Exception as e:
-            print(f"  surface {slot}: chart not drawn ({e})"); continue
-        jp = os.path.join(out, WEB_DIR, slot + 'Z', 'sfc.json')
-        json.dump({'h': h, 'source': source, 'stations': data}, open(jp, 'w'), separators=(',', ':'))
-        _SFC_FILES[f"winds/{slot}Z/sfc.png"] = png; _SFC_FILES[jweb] = jp
-        e = slots.setdefault(slot, {'lv': [], 'n': 0, 'pb': 0}); e['sfc'] = n
-        print(f"  surface {slot}: chart with {n} stations ({source})")
+            met = SF.metar_hour(when)
+            if len(met) >= 10:
+                n = _layer(out, gh, branch, remote, slot, 'metar', met, 'NOAA Aviation Weather Center')
+                if n is not None: e['me'] = n; print(f"  surface {slot}: METAR layer with {n} stations")
+        except Exception as ex: print(f"  surface {slot}: METARs not available ({str(ex)[:120]})")
     files.update(_SFC_FILES)
-    for k in list(slots):
-        if f"winds/{k}Z/sfc.png" in _SFC_FILES and 'sfc' not in slots[k]:
-            slots[k]['sfc'] = len((_load(_SFC_FILES[f"winds/{k}Z/sfc.json"]) or {}).get('stations', {}))
+    for k, e in slots.items():                                           # station counts for the page
+        for kind, key in (('sfc', 'sy'), ('metar', 'me')):
+            if key not in e and f"winds/{k}Z/{kind}.json" in _SFC_FILES:
+                e[key] = len((_load(_SFC_FILES[f"winds/{k}Z/{kind}.json"]) or {}).get('stations', {}))
     for pth in remote:                                                   # surface-only hours already on the page
-        m = re.fullmatch(r'winds/(\d{8}_\d\d)Z/sfc\.png', pth)
+        m = re.fullmatch(r'winds/(\d{8}_\d\d)Z/(sfc|metar)\.png', pth)
         if m and keep_remote(pth): slots.setdefault(m[1], {'lv': [], 'n': 0, 'pb': 0})
 
 def extra_files(out, gh, branch):
@@ -509,7 +553,7 @@ def extra_files(out, gh, branch):
             _DRAWN[slot] = h
             files[web_json] = p
             npb = sum(1 for r in local.values() if r.get('src') == 'PB')
-            slots[slot] = {'lv': lv_done, 'n': len(local), 'pb': npb}
+            slots.setdefault(slot, {}).update({'lv': lv_done, 'n': len(local), 'pb': npb})
             print(f"  winds {slot}: {len(local)} stations ({npb} pilot balloon), maps for {len(lv_done)} levels")
     try: surface_files(out, gh, branch, remote, files, slots)
     except Exception as e: print(f"  surface charts skipped this time ({e})")
@@ -520,9 +564,12 @@ def extra_files(out, gh, branch):
     for k, v in slots.items():                                           # levels with a map, surface first
         have = lambda name: f"winds/{k}Z/{name}.png" in files or \
             (f"winds/{k}Z/{name}.png" in remote and keep_remote(f"winds/{k}Z/{name}.png"))
-        v['lv'] = (['sfc'] if have('sfc') else []) + [L for L in LEVELS if have(str(L))]
+        v['syn'], v['met'] = have('sfc'), have('metar')
+        v['lv'] = (['sfc'] if v['syn'] or v['met'] else []) + [L for L in LEVELS if have(str(L))]
     ip = os.path.join(out, WEB_DIR, 'index.json'); os.makedirs(os.path.dirname(ip), exist_ok=True)
-    json.dump({'levels': LEVELS, 'slots': slots, 'archive': dict(sorted(ARCHIVED.items())), 'keep': KEEP_DAYS},
+    try: geo = geo_boxes()
+    except Exception: geo = {}
+    json.dump({'levels': LEVELS, 'slots': slots, 'archive': dict(sorted(ARCHIVED.items())), 'keep': KEEP_DAYS, 'geo': geo},
               open(ip, 'w'), separators=(',', ':'))
     files['winds/index.json'] = ip
     return files
@@ -531,6 +578,7 @@ def extra_files(out, gh, branch):
 # ------------------------------------------------------------------ page: tab
 CSS = r"""
 main#wind{scroll-margin-top:100vh}
+main#wind [hidden]{display:none!important}
 .wdbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 8px}
 .wdlev{display:flex;flex-wrap:wrap;gap:4px}.wdlev button{min-width:52px}
 .wddl{color:var(--acc);text-decoration:none;border:1px solid var(--line);border-radius:6px;padding:6px 10px;background:var(--card)}
@@ -546,10 +594,20 @@ main#wind{scroll-margin-top:100vh}
 .wdsw[aria-pressed=true]{outline:2px solid var(--acc);outline-offset:1px}
 .wdarch{margin:14px auto 0;max-width:1300px;font-size:14px;color:var(--mut)}.wdarch a{color:var(--acc);margin-right:12px;white-space:nowrap}
 .wdhelp{font-size:12px;color:var(--mut);margin:0 0 8px;min-height:1.2em}
-#wdwrap{position:relative;max-width:1300px;margin:0 auto;line-height:0}
+#wdview{position:relative;overflow:hidden;max-width:1300px;margin:0 auto;border-radius:6px;touch-action:pan-y}
+#wdview.zoomed{touch-action:none;cursor:grab}#wdview.panning{cursor:grabbing}
+#wdbox:fullscreen #wdview{max-width:none}
+#wdwrap{position:relative;max-width:1300px;margin:0 auto;line-height:0;transform-origin:0 0}
+.wdzoom{position:absolute;top:8px;right:8px;z-index:3;display:flex;flex-direction:column;gap:2px}
+.wdzoom button{width:34px;height:34px;padding:0;font-size:18px;line-height:1;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.wdll{position:absolute;left:8px;bottom:8px;z-index:3;font:12px/1.4 ui-monospace,Consolas,monospace;background:rgba(255,255,255,.85);color:#223;
+  padding:2px 8px;border-radius:4px;border:1px solid var(--line);pointer-events:none}.wdll:empty{display:none}
 #wdbox:fullscreen #wdwrap{max-width:none}
 #wdimg{display:block;width:100%;background:#fff;border:1px solid var(--line);border-radius:6px;user-select:none;-webkit-user-drag:none}
 #wdsvg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.wdlayer{position:absolute;left:0;top:0;width:100%;pointer-events:none;border:1px solid transparent}
+.wdsfc{display:inline-flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:4px 10px;background:var(--card)}
+.wdsfc label{display:inline-flex;gap:5px;align-items:center;cursor:pointer;font-weight:600}
 #wdsvg.draw{cursor:crosshair;touch-action:none}
 #wdsvg.erase{cursor:not-allowed;touch-action:none}
 #wdsvg .hit{stroke:transparent;fill:none;pointer-events:none}
@@ -562,6 +620,7 @@ MAIN = r"""<main id="wind" hidden><div id="wdbox"><div class="wdbar"><b>Charts f
 <select id="wdday" aria-label="Date"></select>
 <span class="seg" style="display:inline-flex" id="wdhrs"></span>
 <span class="wdlev" id="wdlev"></span>
+<span class="wdsfc" id="wdsfcopt" hidden><label><input type="checkbox" id="wdsyn"> SYNOP <span class="mut" id="wdsynn"></span></label><label><input type="checkbox" id="wdmet"> METAR <span class="mut" id="wdmetn"></span></label></span>
 <a class="wddl" id="wdopen" target="_blank" rel="noopener">Open map</a></div>
 <div class="mut" id="wdinfo" style="margin-bottom:8px"></div>
 <div class="wdtools" id="wdtools">
@@ -598,7 +657,8 @@ MAIN = r"""<main id="wind" hidden><div id="wdbox"><div class="wdbar"><b>Charts f
  </span>
 </div>
 <div class="wdhelp" id="wdhelp"></div>
-<div id="wdwrap"><img id="wdimg" alt="Upper-air wind chart" draggable="false"><svg id="wdsvg" xmlns="http://www.w3.org/2000/svg"></svg></div>
+<div id="wdview"><div class="wdzoom"><button id="wdzin" title="Zoom in (or mouse wheel / pinch)">＋</button><button id="wdzout" title="Zoom out">−</button><button id="wdzfit" title="Whole map">⤢</button></div><div class="wdll" id="wdll"></div>
+<div id="wdwrap"><img id="wdimg" alt="Chart" draggable="false"><img id="wdl_sfc" class="wdlayer" alt="" draggable="false" hidden><img id="wdl_met" class="wdlayer" alt="" draggable="false" hidden><svg id="wdsvg" xmlns="http://www.w3.org/2000/svg"></svg></div></div>
 <div class="empty" id="wdempty" hidden>No wind charts yet. They appear after the next scheduled T-phi update.</div>
 <div class="wdarch" id="wdarch"></div></div></main>
 """
@@ -607,7 +667,8 @@ JS = r"""<script>
 (function(){
   const g=id=>document.getElementById(id), MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const NS='http://www.w3.org/2000/svg';
-  let I=null, day=null, hr='00', lev=null, busy=false, prevKey=null; const HRS=['00','03','06','09','12','15','18','21'];
+  let I=null, day=null, hr='00', lev=null, busy=false, prevKey=null, mode='wind'; const HRS=['00','03','06','09','12','15','18','21'];
+  let SF={syn:true,met:true}; try{SF=Object.assign(SF,JSON.parse(localStorage.getItem('rsrwsfc')||'{}'))}catch(e){}
   const fmt=d=>(+d.slice(6))+' '+MON[+d.slice(4,6)-1]+' '+d.slice(0,4);
   const slot=()=>day+'_'+hr, S=()=>(I&&I.slots)||{};
   function levels(){const s=S()[slot()]; return s?s.lv.map(String):[]}
@@ -731,9 +792,11 @@ JS = r"""<script>
   g('wdsave').onclick=()=>{
     const img=g('wdimg'), cv=document.createElement('canvas'); cv.width=W(); cv.height=H(); const x=cv.getContext('2d');
     x.drawImage(img,0,0);
+    if(lev==='sfc'){['wdl_sfc','wdl_met'].forEach(id=>{const el=g(id); if(!el.hidden&&el.complete&&el.naturalWidth) x.drawImage(el,0,0,W(),H())});
+      x.fillStyle='#445566'; x.font=Math.round(W()/107)+'px "Segoe UI",Arial,sans-serif'; x.fillText(caption(),Math.round(W()*0.035),Math.round(H()*0.062))}
     const src='<svg xmlns="'+NS+'" width="'+W()+'" height="'+H()+'" viewBox="0 0 '+W()+' '+H()+'">'+objs.map(svgOf).join('').replace(/<path class="hit"[^>]*\/>|<circle class="hit"[^>]*\/>/g,'')+'</svg>';
     const im=new Image(); im.onload=()=>{x.drawImage(im,0,0); cv.toBlob(b=>{const a=document.createElement('a'); a.href=URL.createObjectURL(b);
-      a.download=(lev==='sfc'?'surface_':'upper_air_'+lev+'hPa_')+slot()+'UTC'+(objs.length?'_analysed':'')+'.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')};
+      a.download=(lev==='sfc'?'surface_'+(SF.syn&&!SF.met?'synop_':!SF.syn&&SF.met?'metar_':''):'upper_air_'+lev+'hPa_')+slot()+'UTC'+(objs.length?'_analysed':'')+'.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')};
     im.onerror=()=>alert('Sorry, the drawing could not be added to the PNG.');
     im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)};
   g('wdexp').onclick=()=>{const all={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(k&&k.startsWith('wdann:')) all[k]=load(k)}
@@ -756,24 +819,68 @@ JS = r"""<script>
     const keys=Object.keys(S()).sort().reverse(), days=[...new Set(keys.map(k=>k.slice(0,8)))];
     if(!keys.length){g('wdempty').hidden=false; g('wdwrap').hidden=true; g('wdtools').hidden=true; g('wdinfo').textContent=''; return}
     g('wdempty').hidden=true; g('wdwrap').hidden=false; g('wdtools').hidden=false;
-    if(!day||!days.includes(day)){day=keys[0].slice(0,8); hr=keys[0].slice(9,11)}
+    if(!day||!days.includes(day)){const k=(lev&&keys.find(k=>S()[k].lv.map(String).includes(String(lev))))||keys[0]; day=k.slice(0,8); hr=k.slice(9,11)}
+    if(mode==='metar'&&!(S()[slot()]||{}).met){const k=keys.find(k=>S()[k].met); if(k){day=k.slice(0,8); hr=k.slice(9,11)}}
     if(!S()[slot()]){const hs=HRS.filter(h=>S()[day+'_'+h]&&S()[day+'_'+h].lv.map(String).includes(lev)); hr=(hs.length?hs:HRS.filter(h=>S()[day+'_'+h])).slice(-1)[0]}
     g('wdday').innerHTML=days.map(d=>'<option value="'+d+'">'+fmt(d)+'</option>').join(''); g('wdday').value=day;
     g('wdhrs').innerHTML=HRS.map(h=>'<button data-h="'+h+'" '+(S()[day+'_'+h]?'':'disabled ')+'aria-pressed="'+(h===hr)+'" title="'+
       (S()[day+'_'+h]?S()[day+'_'+h].lv.map(x=>LVNAME(String(x))).join(', '):'no chart')+'">'+h+'</button>').join('')+'<span class="mut" style="align-self:center;margin-left:4px">UTC</span>';
     const L=levels(); if(!L.includes(lev)) lev=L.includes('850')?'850':L[0];
     g('wdlev').innerHTML=L.map(l=>'<button data-l="'+l+'" aria-pressed="'+(l===lev)+'">'+LVNAME(l)+'</button>').join('');
-    const f='winds/'+slot()+'Z/'+lev+'.png?v='+(I.v||'');
+    const sfc=lev==='sfc', s0=S()[slot()]||{}, v='?v='+(I.v||'');
+    const f=sfc?'winds/sfc_base.png'+v:'winds/'+slot()+'Z/'+lev+'.png'+v;
+    g('wdlev').hidden=mode==='metar'; g('wdsfcopt').hidden=!sfc;
+    g('wdsyn').checked=SF.syn; g('wdmet').checked=SF.met; g('wdsyn').disabled=!s0.syn; g('wdmet').disabled=!s0.met;
+    g('wdsynn').textContent=s0.syn?'('+(s0.sy||'?')+')':'(none)'; g('wdmetn').textContent=s0.met?'('+(s0.me||'?')+')':'(none)';
+    [['wdl_sfc','sfc',s0.syn&&SF.syn],['wdl_met','metar',s0.met&&SF.met]].forEach(([id,k,on])=>{const el=g(id);
+      el.hidden=!(sfc&&on); if(sfc&&on){const u='winds/'+slot()+'Z/'+k+'.png'+v; if(el.getAttribute('src')!==u) el.src=u}});
     if(prevKey!==key()){ if(g('wdimg').dataset.k&&g('wdimg').dataset.k!==key()) prevKey=g('wdimg').dataset.k;
       g('wdimg').dataset.k=key(); objs=load(key()); undo=[]; redo=[]; cur=null}
-    if(g('wdimg').getAttribute('src')!==f){g('wdimg').src=f} g('wdopen').href=f;
-    const s=S()[slot()]; g('wdinfo').textContent=(lev==='sfc'?'Surface (SYNOP) · '+hr+' UTC '+fmt(day)+' · '+(s.sfc||'?')+' stations':
-      lev+' hPa · '+hr+' UTC '+fmt(day)+' · '+(s.n||'?')+' stations'+(s.pb?' ('+s.pb+' pilot balloon)':''))+' · ◀ ▶ keys change level';
+    if(g('wdimg').getAttribute('src')!==f){g('wdimg').src=f} g('wdopen').href=f; g('wdopen').hidden=sfc;
+    const s=s0; g('wdinfo').textContent=(sfc?caption():
+      lev+' hPa · '+hr+' UTC '+fmt(day)+' · '+(s.n||'?')+' stations'+(s.pb?' ('+s.pb+' pilot balloon)':''))+(mode==='metar'?'':' · ◀ ▶ keys change level');
     render();
     try{localStorage.setItem('rsrwwind',JSON.stringify({l:lev}))}catch(e){}
-    setTimeout(()=>{if(!g('wind').hidden) try{history.replaceState(null,'','#wind-'+lev)}catch(e){}},0);
+    setTimeout(()=>{if(!g('wind').hidden) try{history.replaceState(null,'',mode==='metar'?'#metar':'#wind-'+lev)}catch(e){}},0);
   }
   g('wdimg').addEventListener('load',render);
+  // ------------------------------------------------------------ GIS-like viewer: zoom, pan, lat/lon
+  const Z={s:1,x:0,y:0}, view=g('wdview'), wrap=g('wdwrap');
+  function clampZ(){const w=wrap.offsetWidth, h=wrap.offsetHeight;
+    Z.s=Math.min(8,Math.max(1,Z.s)); if(Z.s===1){Z.x=0; Z.y=0}
+    Z.x=Math.min(0,Math.max(w*(1-Z.s),Z.x)); Z.y=Math.min(0,Math.max(h*(1-Z.s),Z.y));
+    wrap.style.transform=Z.s===1?'':'translate('+Z.x+'px,'+Z.y+'px) scale('+Z.s+')'; view.classList.toggle('zoomed',Z.s>1)}
+  function zoomAt(f,cx,cy){const r=view.getBoundingClientRect(), ox=wrap.offsetLeft, oy=wrap.offsetTop;
+    if(cx==null){cx=r.left+r.width/2; cy=r.top+r.height/2}
+    const lx=(cx-r.left-ox-Z.x)/Z.s, ly=(cy-r.top-oy-Z.y)/Z.s; Z.s*=f; Z.s=Math.min(8,Math.max(1,Z.s));
+    Z.x=cx-r.left-ox-lx*Z.s; Z.y=cy-r.top-oy-ly*Z.s; clampZ()}
+  g('wdzin').onclick=()=>zoomAt(1.6); g('wdzout').onclick=()=>zoomAt(1/1.6); g('wdzfit').onclick=()=>{Z.s=1; clampZ()};
+  view.addEventListener('wheel',e=>{if(g('wdwrap').hidden) return; e.preventDefault(); zoomAt(e.deltaY<0?1.25:0.8,e.clientX,e.clientY)},{passive:false});
+  const P=new Map(); let pan=null, pinch=null;
+  view.addEventListener('pointerdown',e=>{if(tool!=='none'||e.target.closest('.wdzoom')) return;
+    P.set(e.pointerId,[e.clientX,e.clientY]);
+    if(P.size===2){const [a,b]=[...P.values()]; pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:Z.s}; pan=null}
+    else if(Z.s>1){pan={x:e.clientX-Z.x,y:e.clientY-Z.y}; view.classList.add('panning'); view.setPointerCapture(e.pointerId)}});
+  view.addEventListener('pointermove',e=>{
+    if(P.has(e.pointerId)) P.set(e.pointerId,[e.clientX,e.clientY]);
+    if(pinch&&P.size===2){const [a,b]=[...P.values()], d=Math.hypot(a[0]-b[0],a[1]-b[1]); zoomAt(pinch.s*d/pinch.d/Z.s,(a[0]+b[0])/2,(a[1]+b[1])/2)}
+    else if(pan){Z.x=e.clientX-pan.x; Z.y=e.clientY-pan.y; clampZ()}
+    latlon(e)});
+  const endP=e=>{P.delete(e.pointerId); if(P.size<2) pinch=null; if(!P.size){pan=null; view.classList.remove('panning')}};
+  view.addEventListener('pointerup',endP); view.addEventListener('pointercancel',endP);
+  view.addEventListener('pointerleave',()=>{g('wdll').textContent=''});
+  function latlon(e){const G=I&&I.geo, b=G&&G[lev==='sfc'?'sfc':'up'], r=g('wdimg').getBoundingClientRect();
+    if(!b||!r.width){g('wdll').textContent=''; return}
+    const fx=(e.clientX-r.left)/r.width, fy=1-(e.clientY-r.top)/r.height, E=G.ext;
+    if(fx<b[0]||fx>b[2]||fy<b[1]||fy>b[3]){g('wdll').textContent=''; return}
+    const lo=E[0]+(fx-b[0])/(b[2]-b[0])*(E[1]-E[0]), la=E[2]+(fy-b[1])/(b[3]-b[1])*(E[3]-E[2]);
+    g('wdll').textContent=la.toFixed(2)+'°N  '+lo.toFixed(2)+'°E'+(Z.s>1?'  ·  zoom ×'+Z.s.toFixed(1):'')}
+  new ResizeObserver(()=>clampZ()).observe(view);
+  function caption(){const s=S()[slot()]||{}, parts=[];
+    if(s.syn&&SF.syn) parts.push('SYNOP '+(s.sy||'?')+' stations'); if(s.met&&SF.met) parts.push('METAR '+(s.me||'?')+' stations');
+    return 'Surface · '+hr+' UTC '+fmt(day)+' · '+(parts.join(' + ')||'no station layer selected')}
+  g('wdsyn').onchange=()=>{SF.syn=g('wdsyn').checked; try{localStorage.setItem('rsrwsfc',JSON.stringify(SF))}catch(e){} draw()};
+  g('wdmet').onchange=()=>{SF.met=g('wdmet').checked; try{localStorage.setItem('rsrwsfc',JSON.stringify(SF))}catch(e){} draw()};
   g('wdday').onchange=()=>{day=g('wdday').value; draw()};
   g('wdhrs').onclick=e=>{const b=e.target.closest('button'); if(b&&!b.disabled){hr=b.dataset.h; draw()}};
   g('wdlev').onclick=e=>{const b=e.target.closest('button'); if(b){lev=b.dataset.l; draw()}};
@@ -785,8 +892,11 @@ JS = r"""<script>
     const L=levels(), i=L.indexOf(lev); if(i<0) return;
     if(e.key==='ArrowRight'&&i<L.length-1){lev=L[i+1]; draw()} if(e.key==='ArrowLeft'&&i>0){lev=L[i-1]; draw()}});
   setTool('none');
-  window.WIND_SHOW=function(){
-    const m=location.hash.match(/^#wind-(\d+|sfc)/); if(m) lev=m[1];
+  window.WIND_SHOW=function(t){
+    mode=t==='metar'?'metar':'wind';
+    if(mode==='metar'){lev='sfc'; SF={syn:false,met:true}}
+    else{SF={syn:true,met:true}; try{SF=Object.assign(SF,JSON.parse(localStorage.getItem('rsrwsfc')||'{}'))}catch(e){}}
+    const m=location.hash.match(/^#wind-(\d+|sfc)/); if(m&&mode==='wind') lev=m[1];
     else if(lev==null){try{const v=JSON.parse(localStorage.getItem('rsrwwind')||'{}').l; lev=v==null?null:String(v)}catch(e){}}
     if(I) return draw(); if(busy) return; busy=true;
     fetch('winds/index.json?t='+Date.now()).then(r=>{if(!r.ok) throw 0; return r.json()})
@@ -803,14 +913,14 @@ def patch_page(html):
     edits = [
         ('</style></head><body>', CSS + '</style></head><body>', 1),
         ('<button id="t_delhi">Station Indices (7 days)</button>',
-         '<button id="t_delhi">Station Indices (7 days)</button><button id="t_wind">Upper-air Winds</button>', 1),
+         '<button id="t_delhi">Station Indices (7 days)</button><button id="t_wind">Upper-air Winds</button><button id="t_metar">METAR</button>', 1),
         ('<main id="nwp" hidden>', MAIN + '<main id="nwp" hidden>', 1),
         ('<script src="archive.js"></script>', '<script src="archive.js"></script>\n' + JS, 1),
-        ("delhi:'Station Indices: Past 7 Days',", "delhi:'Station Indices: Past 7 Days',wind:'Surface and Upper-air Charts',", 1),
-        (tabs, "['tphi','delhi','wind','ens','mme','adeck']", 2),
-        ("g('delhi').hidden=t!=='delhi';", "g('delhi').hidden=t!=='delhi'; g('wind').hidden=t!=='wind';", 1),
+        ("delhi:'Station Indices: Past 7 Days',", "delhi:'Station Indices: Past 7 Days',wind:'Surface and Upper-air Charts',metar:'METAR: surface observations',", 1),
+        (tabs, "['tphi','delhi','wind','metar','ens','mme','adeck']", 2),
+        ("g('delhi').hidden=t!=='delhi';", "g('delhi').hidden=t!=='delhi'; g('wind').hidden=!(t==='wind'||t==='metar');", 1),
         ("if(t==='delhi') window.DELHI_SHOW(); else if(t!=='tphi')",
-         "if(t==='delhi') window.DELHI_SHOW(); else if(t==='wind') window.WIND_SHOW(); else if(t!=='tphi')", 1),
+         "if(t==='delhi') window.DELHI_SHOW(); else if(t==='wind'||t==='metar') window.WIND_SHOW(t); else if(t!=='tphi')", 1),
     ]
     bad = [o[:60] for o, _, n in edits if html.count(o) != n]
     if bad:

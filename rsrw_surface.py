@@ -6,6 +6,8 @@ Data, in this order:
   1. WMO WIS2 node of IMD (wis2box.imd.gov.in), collection 'surface-based-observations.synop'
      - decoded SYNOP values with station positions;
   2. if that gives nothing: the same SYNOP reports from the WMO GTS through Ogimet (raw FM-12 text, decoded here).
+  3. METARs of India and neighbours from NOAA's Aviation Weather Center (decoded, with positions).
+SYNOP and METAR are drawn as two see-through layers over one base map, so the page can show either or both.
 Station plot (standard layout): wind barb (kt), total cloud (circle), present weather symbol (left),
 temperature upper left, dew point lower left, MSL pressure upper right (last 3 digits, tenths of hPa),
 24-hour pressure change right (hPa).
@@ -110,6 +112,25 @@ def wis2_positions():
     return out
 
 
+ISD_HISTORY = "https://www.ncei.noaa.gov/pub/data/noaa/isd-history.csv"
+
+def isd_positions():
+    """{idx: (lat, lon, name)} of WMO stations in India from NOAA's station list (isd-history.csv)."""
+    import csv, io
+    r = _session().get(ISD_HISTORY, timeout=120); r.raise_for_status()
+    best = {}
+    for row in csv.DictReader(io.StringIO(r.text)):
+        usaf, ctry = row.get('USAF', ''), row.get('CTRY', '')
+        if ctry != 'IN' or not re.fullmatch(r'4[23]\d{3}0', usaf): continue
+        try: la, lo = float(row['LAT']), float(row['LON'])
+        except Exception: continue
+        if not (5 <= la <= 38 and 66 <= lo <= 98): continue
+        idx, end = usaf[:5], row.get('END', '')
+        if idx not in best or end > best[idx][0]:
+            best[idx] = (end, round(la, 3), round(lo, 3), row.get('STATION NAME', idx).strip().title())
+    return {k: (v[1], v[2], v[3]) for k, v in best.items()}
+
+
 # ------------------------------------------------------------------ 2. GTS via Ogimet: FM-12 SYNOP decoder
 def decode_synop(text):
     """Decode one FM-12 land SYNOP ('AAXX YYGGi IIiii ...'). Returns (idx, rec) or (None, None)."""
@@ -158,7 +179,7 @@ def decode_synop(text):
 
 def ogimet_hour(when, positions, log=print):
     """{idx: rec} for one hour from Ogimet (WMO GTS reports), blocks 42 and 43."""
-    out = {}; stamp = when.strftime('%Y%m%d%H00')
+    out = {}; nopos = set(); stamp = when.strftime('%Y%m%d%H00')
     for blk in BLOCKS:
         r = _session().get(OGIMET, params={'block': blk, 'begin': stamp, 'end': stamp}, timeout=120)
         if r.status_code != 200 or 'Status' in r.text[:20]:
@@ -169,11 +190,12 @@ def ogimet_hour(when, positions, log=print):
             idx, rec = decode_synop(parts[6])
             if not idx or not rec: continue
             pos = positions.get(idx)
-            if not pos: continue
+            if not pos: nopos.add(idx); continue
             rec['lat'], rec['lon'] = pos[0], pos[1]; rec['n'] = pos[2] if len(pos) > 2 else idx
             rec['src'] = 'GTS'; out[idx] = rec
         time.sleep(3)                                              # be polite to Ogimet
-    log(f"  surface {when:%Y-%m-%d %H} UTC: {len(out)} stations from the WMO GTS (Ogimet)")
+    log(f"  surface {when:%Y-%m-%d %H} UTC: {len(out)} stations from the WMO GTS (Ogimet)"
+        + (f"; {len(nopos)} more without a known position ({', '.join(sorted(nopos)[:12])}{' ...' if len(nopos) > 12 else ''})" if nopos else ""))
     return out
 
 
@@ -192,23 +214,91 @@ def fetch_hour(when, positions, log=print):
     return {}, ''
 
 
-# ------------------------------------------------------------------ map
-def draw_surface(data, when, source, png, base, extent):
-    """base = dict of cartopy geometries (land, coast, ctry, state) from rsrw_winds._geoms()."""
+# ------------------------------------------------------------------ 3. METAR (NOAA Aviation Weather Center, decoded)
+AWC_METAR = "https://aviationweather.gov/api/data/metar"
+METAR_BBOX = "4,60,38,100"                   # minLat,minLon,maxLat,maxLon: India and neighbours
+_METAR_CACHE = {}
+
+def metar_all(hours=32):
+    """Every METAR/SPECI in the box for the last `hours` hours (one request, cached for the run)."""
+    if 'all' not in _METAR_CACHE:
+        r = _session().get(AWC_METAR, params={'bbox': METAR_BBOX, 'format': 'json', 'hours': hours}, timeout=120)
+        if r.status_code != 200: raise RuntimeError(f"AWC {r.status_code} {r.text[:120]}")
+        _METAR_CACHE['all'] = r.json() if r.text.strip() else []
+    return _METAR_CACHE['all']
+
+_WX = [  # METAR weather group -> WMO present weather code (ww) for the symbol; first match wins
+    (r'\+TS(RA|SH|GR|GS)', 97), (r'TS(RA|SH|GR|GS)', 95), (r'TS', 17), (r'\+SHRA', 82), (r'SHRA', 80), (r'\+RA', 65),
+    (r'-RA', 61), (r'RA', 63), (r'\+DZ', 55), (r'-DZ', 51), (r'DZ', 53), (r'\+SN|SN', 71), (r'GR|GS', 89),
+    (r'SQ', 18), (r'FC', 19), (r'(DS|SS)', 31), (r'(MI|BC|PR)FG', 11), (r'FZFG|FG', 45), (r'BR', 10),
+    (r'DU|SA', 6), (r'HZ', 5), (r'FU', 4)]
+def metar_ww(wx):
+    if not wx: return None
+    for w in str(wx).split():
+        if w.startswith('VC') or w.startswith('RE'): continue
+        for pat, code in _WX:
+            if re.search(pat, w): return code
+    return None
+
+_COVER = {'SKC': 0, 'CLR': 0, 'NSC': 0, 'NCD': 0, 'CAVOK': 0, 'FEW': 2, 'SCT': 4, 'BKN': 6, 'OVC': 8, 'VV': 9}
+def metar_hour(when, log=print):
+    """{ICAO: rec} for one synoptic hour: each station's METAR nearest to HH:00 (from HH-35 min to HH+10 min)."""
+    t0 = when.replace(tzinfo=dt.timezone.utc).timestamp(); best = {}
+    for m in metar_all():
+        try: ot = float(m.get('obsTime'))
+        except Exception: continue
+        if not (-35 * 60 <= ot - t0 <= 10 * 60): continue
+        ic = m.get('icaoId')
+        if not ic or m.get('lat') is None: continue
+        if ic not in best or abs(ot - t0) < abs(float(best[ic]['obsTime']) - t0): best[ic] = m
+    out = {}
+    for ic, m in best.items():
+        rec = {'lat': round(float(m['lat']), 3), 'lon': round(float(m['lon']), 3), 'n': ic, 'src': 'METAR'}
+        for k, kk in (('temp', 't'), ('dewp', 'td')):
+            v = _num(m.get(k))
+            if v is not None: rec[kk] = round(v, 1)
+        p = _num(m.get('slp')) or _num(m.get('altim'))
+        if p is not None and 850 < p < 1080: rec['p'] = round(p, 1)
+        wd, ws = m.get('wdir'), _num(m.get('wspd'))
+        if ws is not None and (_num(wd) is not None or ws == 0):          # variable (VRB) wind: no barb
+            rec['ws'] = round(ws); rec['wd'] = int(_num(wd)) % 360 if _num(wd) is not None else 0
+        ww = metar_ww(m.get('wxString'))
+        if ww is not None: rec['ww'] = ww
+        raw = str(m.get('rawOb', ''))
+        covers = [_COVER.get(str(c.get('cover', '')).upper()) for c in (m.get('clouds') or []) if isinstance(c, dict)]
+        covers = [c for c in covers if c is not None]
+        if 'CAVOK' in raw: covers.append(0)
+        if covers: rec['N'] = max(covers)
+        rec['raw'] = raw[:200]
+        out[ic] = rec
+    log(f"  METAR {when:%Y-%m-%d %H} UTC: {len(out)} stations (NOAA Aviation Weather Center)")
+    return out
+
+
+# ------------------------------------------------------------------ maps: one base map + see-through station layers
+FIGSIZE, DPI, AX_RECT = (16, 15.4), 160, [0.035, 0.085, 0.93, 0.85]
+
+def _save(fig, png, transparent=False):
     import io, os
-    import numpy as np
+    import matplotlib.pyplot as plt
+    os.makedirs(os.path.dirname(png), exist_ok=True)
+    buf = io.BytesIO(); fig.savefig(buf, format='png', dpi=DPI, transparent=transparent); plt.close(fig)
+    try:
+        from PIL import Image
+        im = Image.open(io.BytesIO(buf.getvalue()))
+        if transparent: im.convert('RGBA').quantize(256, method=Image.Quantize.FASTOCTREE).save(png, optimize=True)
+        else: im.convert('RGB').quantize(256, method=Image.Quantize.MEDIANCUT).save(png, optimize=True)
+    except Exception:
+        open(png, 'wb').write(buf.getvalue())
+
+def draw_base(png, base, extent):
+    """The map under the surface station layers: land, sea, borders, grid, legend (same frame as the layers)."""
     import matplotlib; matplotlib.use('Agg')
     import matplotlib.pyplot as plt
     import cartopy.crs as ccrs
-    try:
-        from metpy.plots.wx_symbols import current_weather, sky_cover, wx_symbol_font
-    except ImportError:
-        import subprocess, sys
-        subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'metpy'], check=False)
-        from metpy.plots.wx_symbols import current_weather, sky_cover, wx_symbol_font   # WMO weather symbol font
     pc = ccrs.PlateCarree()
-    fig = plt.figure(figsize=(16, 15.4), dpi=160)
-    ax = fig.add_axes([0.035, 0.085, 0.93, 0.85], projection=pc)
+    fig = plt.figure(figsize=FIGSIZE, dpi=DPI)
+    ax = fig.add_axes(AX_RECT, projection=pc)
     ax.set_extent(extent, pc); ax.set_facecolor('#e3eff8')
     ax.add_geometries(base['land'], pc, fc='#f7f4ec', ec='none', zorder=0)
     ax.add_geometries(base['state'], pc, fc='none', ec='#c4bfb3', lw=0.35, zorder=1)
@@ -218,7 +308,32 @@ def draw_surface(data, when, source, png, base, extent):
                       lw=0.4, color='#8899aa', alpha=0.5, ls='--')
     gl.top_labels = gl.right_labels = False
     gl.xlabel_style = gl.ylabel_style = {'size': 8, 'color': '#445566'}
+    fig.text(0.035, 0.962, "Surface chart", fontsize=17, fontweight='bold', color='#14202b')
+    fig.text(0.965, 0.962, "RWFC New Delhi, IMD", fontsize=9, color='#778899', ha='right')
+    fig.text(0.035, 0.06, "Station plot:  wind barb in knots (half barb 5 kt, full barb 10 kt, pennant 50 kt);  circle = total cloud (oktas);  "
+             "present weather symbol to the left (red).   SYNOP: round station, black barb.   METAR: square station, orange barb, ICAO code below.",
+             fontsize=8.3, color='#334455')
+    fig.text(0.035, 0.045, "Temperature °C upper left (red);  dew point °C lower left (green);  "
+             "pressure upper right (blue, last 3 digits in tenths of hPa: 123 = 1012.3, 987 = 998.7; SYNOP: MSL pressure, METAR: sea-level "
+             "pressure or QNH);  24-hour pressure change hPa right (purple, SYNOP).", fontsize=8.3, color='#334455')
+    _save(fig, png)
 
+def draw_layer(data, png, extent, kind='SYNOP'):
+    """Transparent layer with the station plots only (kind 'SYNOP' or 'METAR'); lies exactly on the base map."""
+    import matplotlib; matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    import cartopy.crs as ccrs
+    try:
+        from metpy.plots.wx_symbols import current_weather, sky_cover, wx_symbol_font
+    except ImportError:
+        import subprocess, sys
+        subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'metpy'], check=False)
+        from metpy.plots.wx_symbols import current_weather, sky_cover, wx_symbol_font   # WMO weather symbol font
+    met = kind == 'METAR'
+    pc = ccrs.PlateCarree()
+    fig = plt.figure(figsize=FIGSIZE, dpi=DPI); fig.patch.set_alpha(0)
+    ax = fig.add_axes(AX_RECT, projection=pc)
+    ax.set_extent(extent, pc); ax.patch.set_alpha(0); ax.spines['geo'].set_visible(False)
     recs = [r for r in data.values() if r.get('lat') is not None and
             extent[0] <= r['lon'] <= extent[1] and extent[2] <= r['lat'] <= extent[3]]
     fs = 5.6
@@ -231,7 +346,12 @@ def draw_surface(data, when, source, png, base, extent):
     u, v, bx, by = [], [], [], []
     for r in recs:
         N = r.get('N')
-        if N is not None and 0 <= N <= 9:
+        if met:
+            ax.plot(r['lon'], r['lat'], 's', ms=3.6 if N is None else 4.6, mfc='white', mec='#c0560f', mew=0.8,
+                    transform=pc, zorder=6)
+            if N is not None and N >= 6: ax.plot(r['lon'], r['lat'], 's', ms=2.4, color='#c0560f', transform=pc, zorder=6)
+            txt(r, 0, -5.5, r.get('n', ''), '#c0560f', 'center', 'top', size=4.6)
+        elif N is not None and 0 <= N <= 9:
             txt(r, 0, 0, sky_cover(int(N)), '#222', 'center', 'center', size=7.5, fontproperties=wx_symbol_font)
         else:
             ax.plot(r['lon'], r['lat'], 'o', ms=1.4, color='#333', transform=pc, zorder=6)
@@ -249,26 +369,9 @@ def draw_surface(data, when, source, png, base, extent):
             d = math.radians(r.get('wd', 0)); bx.append(r['lon']); by.append(r['lat'])
             u.append(-r['ws'] * math.sin(d)); v.append(-r['ws'] * math.cos(d))
     if bx:
-        ax.barbs(bx, by, u, v, length=5.0, linewidth=0.7, color='#111', sizes=dict(emptybarb=0.0, spacing=0.16, height=0.42),
-                 transform=pc, zorder=5)
-
-    fig.text(0.035, 0.962, "Surface chart", fontsize=17, fontweight='bold', color='#14202b')
-    fig.text(0.035, 0.944, f"SYNOP observations, {when:%H} UTC {when.day} {when:%B %Y}  ·  {len(recs)} stations  ·  "
-             f"data: {source}", fontsize=10.5, color='#445566')
-    fig.text(0.965, 0.962, "RWFC New Delhi, IMD", fontsize=9, color='#778899', ha='right')
-    fig.text(0.035, 0.06, "Station plot:  wind barb in knots (half barb 5 kt, full barb 10 kt, pennant 50 kt);  circle = total cloud (oktas);  "
-             "present weather symbol to the left (red).", fontsize=8.5, color='#334455')
-    fig.text(0.035, 0.045, "Temperature °C upper left (red);  dew point °C lower left (green);  "
-             "MSL pressure upper right (blue, last 3 digits in tenths of hPa: 123 = 1012.3, 987 = 998.7);  "
-             "24-hour pressure change hPa right (purple).", fontsize=8.5, color='#334455')
-    os.makedirs(os.path.dirname(png), exist_ok=True)
-    buf = io.BytesIO(); fig.savefig(buf, format='png', dpi=160); plt.close(fig)
-    try:
-        from PIL import Image
-        Image.open(io.BytesIO(buf.getvalue())).convert('RGB').quantize(256, method=Image.Quantize.MEDIANCUT) \
-             .save(png, optimize=True)
-    except Exception:
-        open(png, 'wb').write(buf.getvalue())
+        ax.barbs(bx, by, u, v, length=5.0, linewidth=0.75, color='#c0560f' if met else '#111',
+                 sizes=dict(emptybarb=0.0, spacing=0.16, height=0.42), transform=pc, zorder=5)
+    _save(fig, png, transparent=True)
     return len(recs)
 
 
