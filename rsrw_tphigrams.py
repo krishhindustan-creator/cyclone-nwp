@@ -969,6 +969,8 @@ def publish_web(out, cfg, setup=False):
             path=f"charts/{d}/{fn[:-4]}.jpg"; want[path]=jpg
             rows.append([mm[1],STATIONS.get(mm[1],mm[2].replace('_',' ')),path])
         if rows: arch[f"{m[1]}_{m[2]}"]=sorted(rows,key=lambda r:r[1])
+    try: want.update(globals().get('EXTRA_FILES',lambda *a:{})(out,gh,branch))   # e.g. upper-air wind maps (rsrw_winds.py)
+    except Exception as e: print(f"  extra files not added: {e}")
     # GitHub Actions (RSRW_KEEP_REMOTE=1): the computer starts empty every time, so keep the charts that are
     # already on the web page (within keep_days) and list them in the archive, instead of deleting them
     KEEP=set()
@@ -976,6 +978,8 @@ def publish_web(out, cfg, setup=False):
         r0=gh.call('GET',gh.rp(f'/git/ref/heads/{branch}'))
         t0=gh.call('GET',gh.rp(f"/git/commits/{r0['object']['sha']}"))['tree']['sha']
         for t in gh.call('GET',gh.rp(f'/git/trees/{t0}?recursive=1')).get('tree',[]):
+            if t['type']=='blob' and t['path'] not in want and globals().get('EXTRA_KEEP',lambda p:False)(t['path']):
+                KEEP.add(t['path']); continue
             mm=re.fullmatch(r'charts/(\d{8})_(\d\d)Z/(\d{5})_(.+)\.jpg',t['path'])
             if t['type']!='blob' or not mm or mm[1]<cutoff or t['path'] in want: continue
             KEEP.add(t['path'])
@@ -1149,6 +1153,10 @@ def main():
     except Exception as e: print(f"  web upload failed: {e}")
 try: import rsrw_delhi; rsrw_delhi.install(globals())
 except Exception as _e: print('Delhi tab not installed:', _e)
+try:
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # GitHub Actions: rsrw_winds.py is one folder up
+    import rsrw_winds; rsrw_winds.install(globals())
+except Exception as _e: print('Upper-air Winds tab not installed:', _e)
 if __name__=='__main__':
     try: main()
     except SystemExit: raise
