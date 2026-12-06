@@ -407,52 +407,30 @@ _SFC_DONE = set()
 SFC_MAX_SECONDS = 600    # time for the surface step in one run
 
 def _sfc_positions(out, gh, branch, remote):
-    """{idx: (lat, lon, name)}: IMD WIS2 station list, else the copy kept on the web page, plus RS/RW positions."""
+    """{idx: (lat, lon, name)} for SYNOP stations: the list kept on the web page (refreshed weekly) built from
+    WMO OSCAR/Surface, IMD's WIS2 node and NOAA's station list; plus the RS/RW positions."""
     import rsrw_surface as SF
-    p = os.path.join(out, WEB_DIR, 'sfc_stations.json'); pos = {}
-    try:
-        pos = {k: tuple(v) for k, v in json.load(open(p)).items()}
+    p = os.path.join(out, WEB_DIR, 'sfc_stations.json'); pos, t = {}, 0
+    try: raw = json.load(open(p))
     except Exception:
-        try: pos = {k: tuple(v) for k, v in (_remote_json(gh, branch, 'winds/sfc_stations.json') or {}).items()} \
-                   if 'winds/sfc_stations.json' in remote else {}
-        except Exception: pos = {}
-    if len(pos) < 100:
-        try:
-            new = SF.wis2_positions()
-            if len(new) >= 100:
-                pos.update(new); os.makedirs(os.path.dirname(p), exist_ok=True)
-                json.dump(pos, open(p, 'w'), separators=(',', ':'))
-                _SFC_FILES['winds/sfc_stations.json'] = p
-        except Exception as e:
-            print(f"  surface: station list from WIS2 not available ({str(e)[:100]})")
-    if len(pos) < 100:
-        try:
-            new = SF.isd_positions()
-            if len(new) >= 100:
-                pos.update(new); os.makedirs(os.path.dirname(p), exist_ok=True)
-                json.dump(pos, open(p, 'w'), separators=(',', ':'))
-                _SFC_FILES['winds/sfc_stations.json'] = p
-                print(f"  surface: positions of {len(new)} Indian WMO stations from NOAA's station list")
-        except Exception as e:
-            print(f"  surface: NOAA station list not available ({str(e)[:100]})")
+        try: raw = (_remote_json(gh, branch, 'winds/sfc_stations.json') or {}) if 'winds/sfc_stations.json' in remote else {}
+        except Exception: raw = {}
+    t = raw.pop('_t', 0) if isinstance(raw, dict) else 0
+    pos = {k: tuple(v) for k, v in raw.items() if isinstance(v, (list, tuple)) and len(v) >= 2}
+    if len(pos) < 100 or time.time() - float(t or 0) > 7 * 86400:
+        got = {}
+        for name, fn in (('NOAA station list', SF.isd_positions), ('IMD WIS2 node', SF.wis2_positions),
+                         ('WMO OSCAR/Surface', SF.oscar_positions)):          # later sources win
+            try:
+                new = fn(); got.update(new); print(f"  surface: {len(new)} station positions from {name}")
+            except Exception as e:
+                print(f"  surface: station positions from {name} not available ({str(e)[:90]})")
+        if len(got) >= 100:
+            pos.update(got); os.makedirs(os.path.dirname(p), exist_ok=True)
+            json.dump(dict(pos, _t=time.time()), open(p, 'w'), separators=(',', ':'))
+            _SFC_FILES['winds/sfc_stations.json'] = p
     for k, (la, lo) in COORDS.items(): pos.setdefault(k, (la, lo, k))
     return pos
-
-_GEO = {}
-def geo_boxes():
-    """Where the map lies inside each kind of picture (figure fractions x0, y0, x1, y1) - for the lat/lon readout."""
-    if not _GEO:
-        import matplotlib; matplotlib.use('Agg')
-        import matplotlib.pyplot as plt
-        import rsrw_surface as SF
-        ccrs, _ = _cartopy()
-        for k, (fs, dpi, rect) in {'up': ((12, 11.6), 150, [0.04, 0.10, 0.92, 0.82]),
-                                   'sfc': (SF.FIGSIZE, SF.DPI, SF.AX_RECT)}.items():
-            fig = plt.figure(figsize=fs, dpi=dpi); ax = fig.add_axes(rect, projection=ccrs.PlateCarree())
-            ax.set_extent(EXTENT, ccrs.PlateCarree()); fig.canvas.draw(); q = ax.get_position(); plt.close(fig)
-            _GEO[k] = [round(float(v), 5) for v in (q.x0, q.y0, q.x1, q.y1)]
-        _GEO['ext'] = EXTENT
-    return _GEO
 
 SFC_VERSION = 'layers-1'   # change to redraw every surface layer
 

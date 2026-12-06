@@ -131,6 +131,24 @@ def isd_positions():
     return {k: (v[1], v[2], v[3]) for k, v in best.items()}
 
 
+OSCAR = "https://oscar.wmo.int/surface/rest/api/search/station"
+
+def oscar_positions(territories=('IND',)):
+    """{idx: (lat, lon, name)} from WMO OSCAR/Surface (stations with a WIGOS id 0-20000-0-<WMO index>)."""
+    out = {}
+    for ter in territories:
+        r = _session().get(OSCAR, params={'territoryName': ter}, timeout=120); r.raise_for_status()
+        j = r.json()
+        rows = j if isinstance(j, list) else next((v for v in j.values() if isinstance(v, list)), [])
+        for st in rows:
+            if not isinstance(st, dict): continue
+            ids = re.findall(r'0-20000-0-(\d{5})\b', json.dumps(st))
+            la, lo = _num(st.get('latitude')), _num(st.get('longitude'))
+            if not ids or la is None or lo is None or not (4 <= la <= 40 and 60 <= lo <= 100): continue
+            for idx in set(ids): out.setdefault(idx, (round(la, 3), round(lo, 3), str(st.get('name', idx)).strip().title()))
+    return out
+
+
 # ------------------------------------------------------------------ 2. GTS via Ogimet: FM-12 SYNOP decoder
 def decode_synop(text):
     """Decode one FM-12 land SYNOP ('AAXX YYGGi IIiii ...'). Returns (idx, rec) or (None, None)."""
@@ -219,13 +237,17 @@ AWC_METAR = "https://aviationweather.gov/api/data/metar"
 METAR_BBOX = "4,60,38,100"                   # minLat,minLon,maxLat,maxLon: India and neighbours
 _METAR_CACHE = {}
 
-def metar_all(hours=32):
-    """Every METAR/SPECI in the box for the last `hours` hours (one request, cached for the run)."""
-    if 'all' not in _METAR_CACHE:
-        r = _session().get(AWC_METAR, params={'bbox': METAR_BBOX, 'format': 'json', 'hours': hours}, timeout=120)
-        if r.status_code != 200: raise RuntimeError(f"AWC {r.status_code} {r.text[:120]}")
-        _METAR_CACHE['all'] = r.json() if r.text.strip() else []
-    return _METAR_CACHE['all']
+def metar_around(when):
+    """METAR/SPECI in the box for the hour ending 10 min after `when` (one request per synoptic hour)."""
+    key = when.strftime('%Y%m%d%H')
+    if key not in _METAR_CACHE:
+        end = when + dt.timedelta(minutes=10)
+        r = _session().get(AWC_METAR, params={'bbox': METAR_BBOX, 'format': 'json', 'hours': 1,
+                                              'date': end.strftime('%Y%m%d_%H%M')}, timeout=120)
+        if r.status_code == 204: _METAR_CACHE[key] = []
+        elif r.status_code != 200: raise RuntimeError(f"AWC {r.status_code} {r.text[:120]}")
+        else: _METAR_CACHE[key] = r.json() if r.text.strip() else []
+    return _METAR_CACHE[key]
 
 _WX = [  # METAR weather group -> WMO present weather code (ww) for the symbol; first match wins
     (r'\+TS(RA|SH|GR|GS)', 97), (r'TS(RA|SH|GR|GS)', 95), (r'TS', 17), (r'\+SHRA', 82), (r'SHRA', 80), (r'\+RA', 65),
@@ -244,7 +266,8 @@ _COVER = {'SKC': 0, 'CLR': 0, 'NSC': 0, 'NCD': 0, 'CAVOK': 0, 'FEW': 2, 'SCT': 4
 def metar_hour(when, log=print):
     """{ICAO: rec} for one synoptic hour: each station's METAR nearest to HH:00 (from HH-35 min to HH+10 min)."""
     t0 = when.replace(tzinfo=dt.timezone.utc).timestamp(); best = {}
-    for m in metar_all():
+    allm = metar_around(when)
+    for m in allm:
         try: ot = float(m.get('obsTime'))
         except Exception: continue
         if not (-35 * 60 <= ot - t0 <= 10 * 60): continue
@@ -271,7 +294,7 @@ def metar_hour(when, log=print):
         if covers: rec['N'] = max(covers)
         rec['raw'] = raw[:200]
         out[ic] = rec
-    log(f"  METAR {when:%Y-%m-%d %H} UTC: {len(out)} stations (NOAA Aviation Weather Center)")
+    log(f"  METAR {when:%Y-%m-%d %H} UTC: {len(out)} stations (NOAA Aviation Weather Center; {len(allm)} reports received)")
     return out
 
 
