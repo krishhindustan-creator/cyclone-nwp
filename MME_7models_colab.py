@@ -185,6 +185,26 @@ s = setv(setv(setv(SRC_DRK, "RUN_ID", IC), "INCLUDE_NCUM_G", INCLUDE_NCUM_G), "F
 s = re.sub(r"^REF_LAT, REF_LON\s*=.*$", f"REF_LAT, REF_LON = {REF_LAT}, {REF_LON}", s, count=1, flags=re.M)
 s = s.replace('    pw = getpass.getpass(f"IMD SFTP password for imdnwp — try {attempt}/3: ").strip()',
               '    pw = getpass.getpass(f"IMD SFTP password for imdnwp — try {attempt}/3 (Enter = skip IMD models): ").strip()\n    if not pw: raise SystemExit("skipped by user")')
+# --- time limit that really stops the IMD downloads (slow IMD server): stop waiting, close the slow connections,
+#     read the files that did arrive and go on with the other models
+_P = [("import threading\n_MAIN_LOCK", "import threading\n_TRS = []\n_MAIN_LOCK"),
+      ('        t2 = paramiko.Transport(("sftp.nwp.imd.gov.in", 22)); t2.banner_timeout = 60\n',
+       '        t2 = paramiko.Transport(("sftp.nwp.imd.gov.in", 22)); t2.banner_timeout = 60; _TRS.append(t2)\n'),
+      ('        try: LOCAL[a.filename] = fu.result()\n        except Exception as e: print(f"   {a.filename}: download failed ({e})")\nfinally:\n    ex.shutdown(wait=False, cancel_futures=True)',
+       '        try: LOCAL[a.filename] = fu.result()\n'
+       '        except TimeoutError:\n'
+       '            print(f"   time limit reached: going on without the IMD files still downloading", flush=True); break\n'
+       '        except Exception as e: print(f"   {a.filename}: download failed ({e})")\n'
+       'finally:\n    ex.shutdown(wait=False, cancel_futures=True)\n'
+       '    for fu_, a_ in futs.items():\n'
+       '        if a_.filename not in LOCAL and fu_.done() and not fu_.cancelled() and fu_.exception() is None: LOCAL[a_.filename] = fu_.result()\n'
+       '    if len(LOCAL) < len(todo):\n'
+       '        for t_ in _TRS:\n'
+       '            try: t_.close()\n'
+       '            except Exception: pass')]
+for _a, _b in _P:
+    if s.count(_a) == 1: s = s.replace(_a, _b)
+    else: print("   (IMD time-limit patch not applied: code changed)", flush=True)
 import signal as _sig
 def _imd_timeout(*a): raise TimeoutError(f"IMD step took longer than {IMD_MAX_MINUTES} min")
 _has_alarm = hasattr(_sig, "SIGALRM")

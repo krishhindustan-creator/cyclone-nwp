@@ -44,7 +44,7 @@ Prepared by Krishna Mishra, Scientist D, RWFC New Delhi, India Meteorological De
 <ol>
   <li><a href="#overview">The pages and tabs</a></li>
   <li><a href="#conventions">Times, runs and categories</a></li>
-  <li><a href="#tphi">T-phi grams, 7-day station indices and upper-air wind charts (IMD RS/RW data)</a></li>
+  <li><a href="#tphi">T-phi grams, 7-day station indices, upper-air and surface charts</a></li>
   <li><a href="#mme">IMD MME: cyclone tracks of 7 models</a></li>
   <li><a href="#ens">ECMWF ensemble cyclone tracks</a> (both with an Arabian Sea / Bay of Bengal selector)</li>
   <li><a href="#adeck">A-Deck: JTWC model tracks</a></li>
@@ -62,7 +62,7 @@ Prepared by Krishna Mishra, Scientist D, RWFC New Delhi, India Meteorological De
 <tr><th>Tab</th><th>What it gives</th><th>Link</th></tr>
 <tr><td>T-phi grams</td><td>T-phi gram and 39 thermodynamic indices for every IMD RS/RW station that reported</td><td><a href="https://krishhindustan-creator.github.io/rsrw-tphigrams" target="_top">rsrw-tphigrams</a></td></tr>
 <tr><td>Station Indices (7 days)</td><td>The 39 thermodynamic indices of any RS/RW station as 7-day time series (00 and 12 UTC as two lines); pick the station from a list</td><td><a href="https://krishhindustan-creator.github.io/rsrw-tphigrams/#delhi" target="_top">rsrw-tphigrams#delhi</a></td></tr>
-<tr><td>Upper-air Winds</td><td>One India map per pressure level (925 to 100 hPa) for every 00 and 12 UTC ascent, with wind barb, temperature, height and dew-point depression of each station, and drawing tools for chart analysis (streamlines, troughs, ridges, jet axis and more)</td><td><a href="https://krishhindustan-creator.github.io/rsrw-tphigrams/#wind" target="_top">rsrw-tphigrams#wind</a></td></tr>
+<tr><td>Upper-air Winds</td><td>Surface (SYNOP) chart every 3 hours, and one India map per pressure level (925 to 100 hPa) for every 00 and 12 UTC ascent, with wind barb, temperature, height and dew-point depression of each station, and drawing tools for chart analysis (streamlines, troughs, ridges, jet axis and more)</td><td><a href="https://krishhindustan-creator.github.io/rsrw-tphigrams/#wind" target="_top">rsrw-tphigrams#wind</a></td></tr>
 <tr><td>ECMWF ENS</td><td>Cyclone tracks of the 51-member ECMWF ensemble: spaghetti, strike probability, MSW and MSLP plumes, landfall summary, run comparison. Basin selector: Arabian Sea or Bay of Bengal</td><td><a href="index.html#ens" target="_top">#ens</a></td></tr>
 <tr><td>IMD MME</td><td>Cyclone track, MSW and MSLP of seven models and their mean (MME), MME table and landfall table. Basin selector: Arabian Sea or Bay of Bengal</td><td><a href="index.html#mme" target="_top">#mme</a></td></tr>
 <tr><td>A-Deck</td><td>Model tracks collected by JTWC for a numbered system</td><td><a href="index.html#adeck" target="_top">#adeck</a></td></tr>
@@ -96,7 +96,7 @@ Prepared by Krishna Mishra, Scientist D, RWFC New Delhi, India Meteorological De
 </section>
 
 <!-- ======================================================= -->
-<section id="tphi"><h2>3. T-phi grams, station indices and upper-air wind charts (IMD RS/RW data) <a class="top" href="#top">↑ top</a></h2>
+<section id="tphi"><h2>3. T-phi grams, station indices, upper-air and surface charts <a class="top" href="#top">↑ top</a></h2>
 <h3>Data</h3>
 <ul>
   <li>Source: IMD CLIMS RS/RW data for all stations. For each ascent the File-3 standard summary (<code>_sum.txt</code>) is read, or the File-4 zip when File-3 is missing.</li>
@@ -117,18 +117,25 @@ Prepared by Krishna Mishra, Scientist D, RWFC New Delhi, India Meteorological De
   <li>Choose the station from the list (or step with ◀ ▶). The page opens on New Delhi and then remembers the last station. A link can open one station directly, e.g. <code>#delhi-42182</code> (New Delhi) or <code>#delhi-42809</code> (Kolkata).</li>
   <li>The last 10 days are kept for every station; the 7-day window ends on the newest ascent of any station.</li>
 </ul>
-<h3 id="wind">Upper-air Winds tab</h3>
+<h3 id="wind">Upper-air Winds tab: upper-air charts</h3>
 <ul>
-  <li><b>Levels:</b> 925, 850, 700, 500, 400, 300, 250, 200, 150 and 100 hPa; one map per level for every 00 and 12 UTC ascent, India and surroundings (60–100°E, 4–38°N).</li>
+  <li><b>Levels:</b> 925, 850, 700, 600, 500, 400, 300, 250, 200, 150 and 100 hPa; one map per level for every 00 and 12 UTC ascent, India and surroundings (60–100°E, 4–38°N).</li>
   <li><b>Values at a level:</b> taken from the same ascent that gives the T-phi gram. Wind is interpolated as its east–west and north–south parts in log-pressure, using only levels that carry a wind report; a level is left blank when the nearest wind report is more than about 8 % of the pressure away (e.g. 40 hPa at 500 hPa). A level below the station or above the balloon burst is not plotted.</li>
   <li><b>Missing winds:</b> the data files show a missing wind as 0° / 0 kt. Above 850 hPa such a value is treated as "no report" (grey ×); at 925 and 850 hPa it is plotted as calm (open circle).</li>
   <li><b>Station plot:</b> wind barb in knots (half barb 5 kt, full barb 10 kt, pennant 50 kt) at the station; temperature °C upper left (red); geopotential height in dam upper right (blue); dew-point depression °C lower left (green); station name below.</li>
   <li><b>Type of observation:</b> RS/RW stations are drawn in black (dot). Pilot balloon (PB) stations are drawn in magenta (triangle), placed at the height of each level taken from the nearest RS/RW stations. Pilot balloon data are not yet read; they will appear once a data source is connected.</li>
   <li><b>Stations not plotted:</b> a station whose position is not known, or whose T-phi gram could not be made (e.g. temperature sensor failure), is listed at the foot of the map.</li>
-  <li><b>Choosing a map:</b> date, 00 / 12 UTC and level buttons; ◀ ▶ keys step through the levels. A link can open one level directly, e.g. <code>#wind-500</code>.</li>
+  <li><b>Choosing a map:</b> date, hour (UTC) and level buttons ("Surface" or a pressure level); ◀ ▶ keys step through the levels. A link can open one level directly, e.g. <code>#wind-500</code> or <code>#wind-sfc</code>.</li>
   <li><b>Drawing tools:</b> streamline (arrows in the direction drawn), trough (dashed), ridge (zig-zag), jet axis (with core speed), shear line / wind discontinuity (dash-dot), isoline (with its value), pen, text, and the symbols C (cyclonic circulation), A (anticyclone), L and H. Seven colours, three thicknesses, eraser, undo / redo (Ctrl+Z, Ctrl+Y), clear, hide / show, full screen. Works with mouse, finger or stylus.</li>
   <li><b>Keeping an analysis:</b> drawings are saved automatically in the browser, separately for every date, time and level, and come back when the map is opened again. "Copy from…" puts the drawing of another level or of the previous ascent on the map as a starting point. "Save PNG" downloads the map with the drawing. Drawings stay on the computer where they were made; "Export" and "Import" move them to another computer.</li>
-  <li><b>Archive:</b> the last 90 days of maps are on the page. When a month has left the 90 days, all its maps are put into one zip file (e.g. "Oct 2026"), listed under the map for download; the maps leave the page only after the zip is safely stored. The plotted values of every ascent (<code>winds.json</code>) are kept for good, so any old map can be redrawn.</li>
+  <li><b>Archive:</b> the last 45 days of maps are on the page (a GitHub web page holds about 1 GB). When a month has left the 45 days, all its maps are put into one zip file (e.g. "Oct 2026"), listed under the map for download; the maps leave the page only after the zip is safely stored. The plotted values of every ascent (<code>winds.json</code>) are kept for good, so any old map can be redrawn.</li>
+</ul>
+<h3 id="surface">Upper-air Winds tab: surface charts</h3>
+<ul>
+  <li><b>Hours:</b> 00, 03, 06, 09, 12, 15, 18 and 21 UTC. Each update looks at the last 30 hours, so late reports are added and a chart is redrawn only when its reports changed.</li>
+  <li><b>Data:</b> SYNOP reports of Indian stations from the WMO Information System: first IMD's WIS2 node (decoded values with station positions); if it has nothing for that hour, the same SYNOP reports from the WMO GTS through Ogimet, decoded here (WMO code FM-12). The source used is written on each chart.</li>
+  <li><b>Station plot (standard layout):</b> wind barb in knots at the station; circle filled by total cloud in oktas; present weather symbol (ww 04–99, WMO symbols) to the left, red; temperature °C upper left, red; dew point °C lower left, green; MSL pressure upper right, blue, as the last three digits in tenths of hPa (123 = 1012.3 hPa, 987 = 998.7 hPa); 24-hour pressure change in hPa to the right, purple.</li>
+  <li>All drawing tools work on the surface chart as on the upper-air maps (isobars can be drawn with the Isoline tool).</li>
 </ul>
 <h3>Updates and archive</h3>
 <p>07:30 and 09:00 IST for 00 UTC ascents; 19:30 and 21:00 IST for 12 UTC. The later run adds stations that report late, also to the wind maps. A rolling archive keeps all ascents; view by ascent or by station and filter by name.</p>
@@ -325,7 +332,7 @@ Prepared by Krishna Mishra, Scientist D, RWFC New Delhi, India Meteorological De
 <tr><th>Product</th><th>Updated (IST)</th><th>Archive</th></tr>
 <tr><td>T-phi grams</td><td>07:30 · 09:00 · 19:30 · 21:00</td><td>Rolling, all ascents</td></tr>
 <tr><td>Station Indices (7 days)</td><td>With the T-phi grams</td><td>10 days per station</td></tr>
-<tr><td>Upper-air Winds</td><td>With the T-phi grams</td><td>90 days on the page; older months as zip downloads; plotted values kept for good</td></tr>
+<tr><td>Upper-air Winds (upper-air and surface charts)</td><td>With the T-phi grams (surface: the last 30 hours each time)</td><td>45 days on the page; older months as zip downloads; upper-air plotted values kept for good</td></tr>
 <tr><td>IMD MME and A-Deck (both basins)</td><td>10:30 · 13:30 · 14:30 · 22:30 · 01:30 · 02:30</td><td>15 days</td></tr>
 <tr><td>ECMWF ENS cyclone tracks (both basins)</td><td>~13:30 (00 UTC run) · ~01:30 (12 UTC run)</td><td>15 days</td></tr>
 <tr><td>MME District Rainfall</td><td>Every 30 min, 08:40–16:10 and 20:40–04:10, as models arrive</td><td>7 days (14 runs)</td></tr>
@@ -339,6 +346,7 @@ Prepared by Krishna Mishra, Scientist D, RWFC New Delhi, India Meteorological De
 <!-- ======================================================= -->
 <section id="sources"><h2>12. Data sources and acknowledgements <a class="top" href="#top">↑ top</a></h2>
 <ul>
+  <li><b>WMO Information System</b>: SYNOP reports from IMD's WIS2 node and from the GTS (through Ogimet) for the surface charts; WMO weather symbols drawn with the MetPy symbol font.</li>
   <li><b>IMD</b>: CLIMS RS/RW data (T-phi grams, indices and upper-air wind charts); map outlines from Natural Earth (India's view of borders); NWP Division SFTP server (IMD GFS, NCUM-G and NCUM-R fields and rainfall, cut to the region); IMD Pune real-time gridded rainfall; iRAINS District Rainfall Monitoring Scheme API (gauge-based district rainfall).</li>
   <li><b>ECMWF</b> open data (CC BY 4.0): IFS, AIFS, ENS rainfall, IFS and AIFS 2-m temperature, and tropical-cyclone tracks.</li>
   <li><b>NOAA/NCEP</b>: GFS, AIGFS and GEFS rainfall; GFS and AIGFS 2-m temperature (NOAA Open Data Dissemination on AWS; NOMADS).</li>

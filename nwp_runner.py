@@ -162,7 +162,7 @@ def share_imd_cache(b):
 for b in BASINS:
     if done("ens", b):
         print(f"ECMWF ENS [{BN[b]}] already on the site for this run (set FORCE=1 to redo)"); continue
-    out = run("ECMWF_ensemble_colab.py", "ens", 30, b)
+    out = run("ECMWF_ensemble_colab.py", "ens", 15, b)
     P = os.path.join(bwork(b), f"ECMWF_ENS_{RUN_ID}", f"ECMWF_ENS_package_{RUN_ID}")
     Z = os.path.join(bwork(b), f"ECMWF_ENS_{RUN_ID}", f"ECMWF_ENS_package_{RUN_ID}.zip")
     lines = [l.strip() for l in out.splitlines() if re.match(r"\s+(Ensemble-mean|HRES|Members|Median|Most likely)", l)]
@@ -181,7 +181,7 @@ for b in BASINS:
     if done("mme", b):
         print(f"MME [{BN[b]}] already complete on the site for this run (set FORCE=1 to redo)"); continue
     share_imd_cache(b)
-    out = run("MME_7models_colab.py", "mme", 60 if IMD_MODELS == "on" else 40, b)
+    out = run("MME_7models_colab.py", "mme", 30 if IMD_MODELS == "on" else 20, b)
     P = os.path.join(bwork(b), f"MME7_{RUN_ID}", f"MME7_package_{RUN_ID}")
     Z = os.path.join(bwork(b), f"MME7_{RUN_ID}", f"MME7_package_{RUN_ID}.zip")
     F = os.path.join(P, "figures")

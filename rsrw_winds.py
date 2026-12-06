@@ -19,10 +19,10 @@ How it works (hooked into rsrw_tphigrams.py by rsrw_winds.install(globals()), li
   3. The page gets a tab 'Upper-air Winds': pick date, 00/12 UTC and level. Link: #wind-500.
 If anything here fails, the normal T-phi pipeline carries on without the tab.
 """
-import base64, datetime as dt, hashlib, io, json, math, os, re, subprocess, sys, zipfile
+import base64, datetime as dt, hashlib, io, json, math, os, re, subprocess, sys, time, zipfile
 
-LEVELS = [925, 850, 700, 500, 400, 300, 250, 200, 150, 100]   # hPa
-KEEP_DAYS = 90                    # days of maps viewable on the web page; older months become zip downloads
+LEVELS = [925, 850, 700, 600, 500, 400, 300, 250, 200, 150, 100]   # hPa
+KEEP_DAYS = 45                    # days of maps viewable on the web page (GitHub pages hold ~1 GB); older months become zip downloads
 ARCHIVE_TAG = 'upper-air-winds-archive'   # GitHub release holding the monthly zip files
 EXTENT = [60, 100, 4, 38]         # lon0, lon1, lat0, lat1
 DATA_DIR = 'winds_data'           # inside the output folder
@@ -55,7 +55,7 @@ LEARNED = 'stations_coords_learned.json'
 SRC_STYLE = {'RSRW': dict(col='#111111', mk='o', ms=2.6, lab='RS/RW (radiosonde / radiowind)'),
              'PB':   dict(col='#c2185b', mk='^', ms=4.2, lab='Pilot balloon (PB)')}
 # approximate heights of the levels (m, tropical atmosphere) - used for pilot balloons when no RS/RW height is near
-STD_Z = {925: 800, 850: 1500, 700: 3150, 500: 5850, 400: 7550, 300: 9650, 250: 10900, 200: 12400, 150: 14200, 100: 16600}
+STD_Z = {925: 800, 850: 1500, 700: 3150, 600: 4450, 500: 5850, 400: 7550, 300: 9650, 250: 10900, 200: 12400, 150: 14200, 100: 16600}
 
 TOUCHED = set()        # 'YYYYMMDD_HH' slots that got new data in this run
 _DRAWN = {}            # slot -> hash of the data last drawn (no redraw if nothing changed)
@@ -334,6 +334,7 @@ def keep_remote(path):
     """What stays on the web page (GitHub Actions starts empty, so this decides what is kept):
     winds.json (the plotted numbers) of every ascent - always, they are tiny;
     maps - inside KEEP_DAYS, and also older ones until their month is safely in a zip download."""
+    if path == 'winds/sfc_stations.json': return True
     m = re.fullmatch(r'winds/(\d{8})_\d\dZ/([^/]+)', path)
     if not m: return False
     if m[2] == 'winds.json': return True
@@ -357,7 +358,7 @@ def _release(gh, create=False):
     return gh.call('POST', gh.rp('/releases'), json={
         'tag_name': ARCHIVE_TAG, 'name': 'Upper-air wind maps: monthly archive',
         'body': 'One zip per month with every upper-air wind map (all levels, 00 and 12 UTC) and the plotted '
-                'values (winds.json) of each ascent. The last 90 days are also on the web page, tab "Upper-air Winds".'})
+                'values of each chart. The most recent weeks are also on the web page, tab "Upper-air Winds".'})
 
 def _raise(e): raise e
 
@@ -372,7 +373,7 @@ def _blob(gh, sha):
     return base64.b64decode(gh.call('GET', gh.rp('/git/blobs/' + sha))['content'])
 
 def archive_months(gh, remote):
-    """Zip every month that has left the 90-day window and upload it to the release.
+    """Zip every month that has left the KEEP_DAYS window and upload it to the release.
     remote = {path: sha} of winds/ files on the web page. Maps of a month are only removed after its zip is uploaded."""
     cut = _cutoff(); months = {}
     for path in remote:
@@ -400,6 +401,68 @@ def archive_months(gh, remote):
             print(f"  winds: {dt.date(y, mo, 1):%B %Y} zipped ({len(buf.getvalue()) / 1e6:.0f} MB) -> {ARCHIVED[mon]}")
         except Exception as e:
             print(f"  winds: {mon} not zipped yet, its maps stay on the page ({e})")
+
+_SFC_FILES = {}          # web path -> local file of surface charts made in this run
+_SFC_DONE = set()
+SFC_MAX_SECONDS = 600    # time for the surface step in one run
+
+def _sfc_positions(out, gh, branch, remote):
+    """{idx: (lat, lon, name)}: IMD WIS2 station list, else the copy kept on the web page, plus RS/RW positions."""
+    import rsrw_surface as SF
+    p = os.path.join(out, WEB_DIR, 'sfc_stations.json'); pos = {}
+    try:
+        pos = {k: tuple(v) for k, v in json.load(open(p)).items()}
+    except Exception:
+        try: pos = {k: tuple(v) for k, v in (_remote_json(gh, branch, 'winds/sfc_stations.json') or {}).items()} \
+                   if 'winds/sfc_stations.json' in remote else {}
+        except Exception: pos = {}
+    if len(pos) < 100:
+        try:
+            new = SF.wis2_positions()
+            if len(new) >= 100:
+                pos.update(new); os.makedirs(os.path.dirname(p), exist_ok=True)
+                json.dump(pos, open(p, 'w'), separators=(',', ':'))
+                _SFC_FILES['winds/sfc_stations.json'] = p
+        except Exception as e:
+            print(f"  surface: station list from WIS2 not available ({str(e)[:100]})")
+    for k, (la, lo) in COORDS.items(): pos.setdefault(k, (la, lo, k))
+    return pos
+
+def surface_files(out, gh, branch, remote, files, slots):
+    """Surface (SYNOP) charts of the last 30 h of synoptic hours; redrawn only when the reports changed."""
+    import rsrw_surface as SF
+    t0 = time.time(); pos = None
+    for when in SF.recent_hours():
+        slot = when.strftime('%Y%m%d_%H')
+        if slot in _SFC_DONE or slot[:8] < _cutoff(): continue
+        if time.time() - t0 > SFC_MAX_SECONDS: print("  surface: time is up for this run, the rest next run"); break
+        _SFC_DONE.add(slot)
+        if pos is None: pos = _sfc_positions(out, gh, branch, remote)
+        data, source = SF.fetch_hour(when, pos)
+        if len(data) < 20: continue
+        h = hashlib.md5(json.dumps(data, sort_keys=True).encode()).hexdigest()
+        jweb = f"winds/{slot}Z/sfc.json"
+        if jweb in remote and f"winds/{slot}Z/sfc.png" in remote:
+            try:
+                if (_remote_json(gh, branch, jweb) or {}).get('h') == h: continue     # nothing new since last run
+            except Exception: pass
+        png = os.path.join(out, WEB_DIR, slot + 'Z', 'sfc.png')
+        try:
+            n = SF.draw_surface(data, when, source, png, _geoms(), EXTENT)
+        except Exception as e:
+            print(f"  surface {slot}: chart not drawn ({e})"); continue
+        jp = os.path.join(out, WEB_DIR, slot + 'Z', 'sfc.json')
+        json.dump({'h': h, 'source': source, 'stations': data}, open(jp, 'w'), separators=(',', ':'))
+        _SFC_FILES[f"winds/{slot}Z/sfc.png"] = png; _SFC_FILES[jweb] = jp
+        e = slots.setdefault(slot, {'lv': [], 'n': 0, 'pb': 0}); e['sfc'] = n
+        print(f"  surface {slot}: chart with {n} stations ({source})")
+    files.update(_SFC_FILES)
+    for k in list(slots):
+        if f"winds/{k}Z/sfc.png" in _SFC_FILES and 'sfc' not in slots[k]:
+            slots[k]['sfc'] = len((_load(_SFC_FILES[f"winds/{k}Z/sfc.json"]) or {}).get('stations', {}))
+    for pth in remote:                                                   # surface-only hours already on the page
+        m = re.fullmatch(r'winds/(\d{8}_\d\d)Z/sfc\.png', pth)
+        if m and keep_remote(pth): slots.setdefault(m[1], {'lv': [], 'n': 0, 'pb': 0})
 
 def extra_files(out, gh, branch):
     """Draw the maps of the ascents that got new data; zip old months; return {web path: local file} to upload."""
@@ -448,12 +511,18 @@ def extra_files(out, gh, branch):
             npb = sum(1 for r in local.values() if r.get('src') == 'PB')
             slots[slot] = {'lv': lv_done, 'n': len(local), 'pb': npb}
             print(f"  winds {slot}: {len(local)} stations ({npb} pilot balloon), maps for {len(lv_done)} levels")
+    try: surface_files(out, gh, branch, remote, files, slots)
+    except Exception as e: print(f"  surface charts skipped this time ({e})")
     def on_page(k):                                                      # the slot still has maps on the page
         return any(f"winds/{k}Z/" in f for f in files) or \
                any(pth.startswith(f"winds/{k}Z/") and pth.endswith('.png') and keep_remote(pth) for pth in remote)
     slots = {k: v for k, v in sorted(slots.items()) if on_page(k)}
+    for k, v in slots.items():                                           # levels with a map, surface first
+        have = lambda name: f"winds/{k}Z/{name}.png" in files or \
+            (f"winds/{k}Z/{name}.png" in remote and keep_remote(f"winds/{k}Z/{name}.png"))
+        v['lv'] = (['sfc'] if have('sfc') else []) + [L for L in LEVELS if have(str(L))]
     ip = os.path.join(out, WEB_DIR, 'index.json'); os.makedirs(os.path.dirname(ip), exist_ok=True)
-    json.dump({'levels': LEVELS, 'slots': slots, 'archive': dict(sorted(ARCHIVED.items()))},
+    json.dump({'levels': LEVELS, 'slots': slots, 'archive': dict(sorted(ARCHIVED.items())), 'keep': KEEP_DAYS},
               open(ip, 'w'), separators=(',', ':'))
     files['winds/index.json'] = ip
     return files
@@ -489,9 +558,9 @@ main#wind{scroll-margin-top:100vh}
 #wdsvg text{pointer-events:none}#wdsvg.erase text{pointer-events:auto}
 """
 
-MAIN = r"""<main id="wind" hidden><div id="wdbox"><div class="wdbar"><b>Upper-air winds</b>
+MAIN = r"""<main id="wind" hidden><div id="wdbox"><div class="wdbar"><b>Charts for analysis</b>
 <select id="wdday" aria-label="Date"></select>
-<span class="seg" style="display:inline-flex"><button id="wd00">00 UTC</button><button id="wd12">12 UTC</button></span>
+<span class="seg" style="display:inline-flex" id="wdhrs"></span>
 <span class="wdlev" id="wdlev"></span>
 <a class="wddl" id="wdopen" target="_blank" rel="noopener">Open map</a></div>
 <div class="mut" id="wdinfo" style="margin-bottom:8px"></div>
@@ -538,10 +607,11 @@ JS = r"""<script>
 (function(){
   const g=id=>document.getElementById(id), MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const NS='http://www.w3.org/2000/svg';
-  let I=null, day=null, hr='00', lev=null, busy=false, prevKey=null;
+  let I=null, day=null, hr='00', lev=null, busy=false, prevKey=null; const HRS=['00','03','06','09','12','15','18','21'];
   const fmt=d=>(+d.slice(6))+' '+MON[+d.slice(4,6)-1]+' '+d.slice(0,4);
   const slot=()=>day+'_'+hr, S=()=>(I&&I.slots)||{};
-  function levels(){const s=S()[slot()]; return s?s.lv:[]}
+  function levels(){const s=S()[slot()]; return s?s.lv.map(String):[]}
+  const LVNAME=l=>l==='sfc'?'Surface':l;
 
   // ------------------------------------------------------------ drawing state
   const COLS=['#111111','#d32f2f','#1565c0','#8b4513','#2e7d32','#7b1fa2','#ef6c00'];
@@ -649,9 +719,11 @@ JS = r"""<script>
   g('wdclear').onclick=()=>{if(objs.length&&confirm('Remove the whole drawing from this map?')) change(()=>objs=[])};
   g('wdhide').onclick=()=>{hidden=!hidden; render()};
   g('wdcopy').onclick=()=>{
-    const ks=Object.keys(S()).sort(), i=ks.indexOf(slot()), prevAsc=i>0?'wdann:'+ks[i-1]+':'+lev:null;
-    const opts=[]; if(prevKey&&prevKey!==key()&&load(prevKey).length) opts.push(['1',prevKey,'the map you looked at before ('+prevKey.split(':')[2]+' hPa, '+prevKey.split(':')[1].replace('_',' ')+' UTC)']);
-    if(prevAsc&&load(prevAsc).length) opts.push([String(opts.length+1),prevAsc,'the same level of the previous ascent ('+ks[i-1].replace('_',' ')+' UTC)']);
+    const ks=Object.keys(S()).sort(), i=ks.indexOf(slot());
+    let pk=null; for(let j=i-1;j>=0;j--){if(S()[ks[j]].lv.map(String).includes(lev)){pk=ks[j]; break}}
+    const prevAsc=pk?'wdann:'+pk+':'+lev:null, nm=k=>{const q=k.split(':'); return (q[2]==='sfc'?'surface':q[2]+' hPa')+', '+q[1].replace('_',' ')+' UTC'};
+    const opts=[]; if(prevKey&&prevKey!==key()&&load(prevKey).length) opts.push(['1',prevKey,'the map you looked at before ('+nm(prevKey)+')']);
+    if(prevAsc&&load(prevAsc).length) opts.push([String(opts.length+1),prevAsc,'the same level of the previous chart ('+nm(prevAsc)+')']);
     if(!opts.length){alert('Nothing to copy: the map you looked at before and the previous ascent at this level have no drawing.'); return}
     const a=opts.length===1?(confirm('Copy the drawing of '+opts[0][2]+' onto this map?')?'1':null)
       :prompt('Copy from:\n'+opts.map(o=>o[0]+' = '+o[2]).join('\n')+'\nType the number:','1');
@@ -661,7 +733,7 @@ JS = r"""<script>
     x.drawImage(img,0,0);
     const src='<svg xmlns="'+NS+'" width="'+W()+'" height="'+H()+'" viewBox="0 0 '+W()+' '+H()+'">'+objs.map(svgOf).join('').replace(/<path class="hit"[^>]*\/>|<circle class="hit"[^>]*\/>/g,'')+'</svg>';
     const im=new Image(); im.onload=()=>{x.drawImage(im,0,0); cv.toBlob(b=>{const a=document.createElement('a'); a.href=URL.createObjectURL(b);
-      a.download='upper_air_'+lev+'hPa_'+slot()+'UTC'+(objs.length?'_analysed':'')+'.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')};
+      a.download=(lev==='sfc'?'surface_':'upper_air_'+lev+'hPa_')+slot()+'UTC'+(objs.length?'_analysed':'')+'.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')};
     im.onerror=()=>alert('Sorry, the drawing could not be added to the PNG.');
     im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(src)};
   g('wdexp').onclick=()=>{const all={}; for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i); if(k&&k.startsWith('wdann:')) all[k]=load(k)}
@@ -678,31 +750,33 @@ JS = r"""<script>
   // ------------------------------------------------------------ map selection
   function arch(){const A=(I&&I.archive)||{}, ks=Object.keys(A).sort().reverse();
     g('wdarch').innerHTML=ks.length?'<b>Older months</b> (zip download, every map of the month): '+ks.map(k=>'<a href="'+A[k]+'">⬇ '+MON[+k.slice(5)-1]+' '+k.slice(0,4)+'</a>').join(''):
-      'The page keeps the last 90 days of maps. Each older month is kept as one zip download, listed here.'}
+      'The page keeps the last '+((I&&I.keep)||45)+' days of maps. Each older month is kept as one zip download, listed here.'}
   function draw(){
     arch();
     const keys=Object.keys(S()).sort().reverse(), days=[...new Set(keys.map(k=>k.slice(0,8)))];
     if(!keys.length){g('wdempty').hidden=false; g('wdwrap').hidden=true; g('wdtools').hidden=true; g('wdinfo').textContent=''; return}
     g('wdempty').hidden=true; g('wdwrap').hidden=false; g('wdtools').hidden=false;
     if(!day||!days.includes(day)){day=keys[0].slice(0,8); hr=keys[0].slice(9,11)}
-    if(!S()[slot()]) hr=S()[day+'_00']?'00':'12';
+    if(!S()[slot()]){const hs=HRS.filter(h=>S()[day+'_'+h]&&S()[day+'_'+h].lv.map(String).includes(lev)); hr=(hs.length?hs:HRS.filter(h=>S()[day+'_'+h])).slice(-1)[0]}
     g('wdday').innerHTML=days.map(d=>'<option value="'+d+'">'+fmt(d)+'</option>').join(''); g('wdday').value=day;
-    ['00','12'].forEach(h=>{const b=g('wd'+h); b.disabled=!S()[day+'_'+h]; b.setAttribute('aria-pressed',h===hr)});
-    const L=levels(); if(!L.includes(lev)) lev=L.includes(850)?850:L[0];
-    g('wdlev').innerHTML=L.map(l=>'<button data-l="'+l+'" aria-pressed="'+(l===lev)+'">'+l+'</button>').join('');
+    g('wdhrs').innerHTML=HRS.map(h=>'<button data-h="'+h+'" '+(S()[day+'_'+h]?'':'disabled ')+'aria-pressed="'+(h===hr)+'" title="'+
+      (S()[day+'_'+h]?S()[day+'_'+h].lv.map(x=>LVNAME(String(x))).join(', '):'no chart')+'">'+h+'</button>').join('')+'<span class="mut" style="align-self:center;margin-left:4px">UTC</span>';
+    const L=levels(); if(!L.includes(lev)) lev=L.includes('850')?'850':L[0];
+    g('wdlev').innerHTML=L.map(l=>'<button data-l="'+l+'" aria-pressed="'+(l===lev)+'">'+LVNAME(l)+'</button>').join('');
     const f='winds/'+slot()+'Z/'+lev+'.png?v='+(I.v||'');
     if(prevKey!==key()){ if(g('wdimg').dataset.k&&g('wdimg').dataset.k!==key()) prevKey=g('wdimg').dataset.k;
       g('wdimg').dataset.k=key(); objs=load(key()); undo=[]; redo=[]; cur=null}
     if(g('wdimg').getAttribute('src')!==f){g('wdimg').src=f} g('wdopen').href=f;
-    const s=S()[slot()]; g('wdinfo').textContent=lev+' hPa · '+hr+' UTC '+fmt(day)+' · '+(s.n||'?')+' stations'+(s.pb?' ('+s.pb+' pilot balloon)':'')+' · ◀ ▶ keys change level';
+    const s=S()[slot()]; g('wdinfo').textContent=(lev==='sfc'?'Surface (SYNOP) · '+hr+' UTC '+fmt(day)+' · '+(s.sfc||'?')+' stations':
+      lev+' hPa · '+hr+' UTC '+fmt(day)+' · '+(s.n||'?')+' stations'+(s.pb?' ('+s.pb+' pilot balloon)':''))+' · ◀ ▶ keys change level';
     render();
     try{localStorage.setItem('rsrwwind',JSON.stringify({l:lev}))}catch(e){}
     setTimeout(()=>{if(!g('wind').hidden) try{history.replaceState(null,'','#wind-'+lev)}catch(e){}},0);
   }
   g('wdimg').addEventListener('load',render);
   g('wdday').onchange=()=>{day=g('wdday').value; draw()};
-  g('wd00').onclick=()=>{hr='00'; draw()}; g('wd12').onclick=()=>{hr='12'; draw()};
-  g('wdlev').onclick=e=>{const b=e.target.closest('button'); if(b){lev=+b.dataset.l; draw()}};
+  g('wdhrs').onclick=e=>{const b=e.target.closest('button'); if(b&&!b.disabled){hr=b.dataset.h; draw()}};
+  g('wdlev').onclick=e=>{const b=e.target.closest('button'); if(b){lev=b.dataset.l; draw()}};
   document.addEventListener('keydown',e=>{
     if(g('wind').hidden||!I||/INPUT|SELECT|TEXTAREA/.test((e.target||{}).tagName||'')) return;
     if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault(); g('wdundo').onclick(); return}
@@ -712,8 +786,8 @@ JS = r"""<script>
     if(e.key==='ArrowRight'&&i<L.length-1){lev=L[i+1]; draw()} if(e.key==='ArrowLeft'&&i>0){lev=L[i-1]; draw()}});
   setTool('none');
   window.WIND_SHOW=function(){
-    const m=location.hash.match(/^#wind-(\d+)/); if(m) lev=+m[1];
-    else if(lev==null){try{lev=JSON.parse(localStorage.getItem('rsrwwind')||'{}').l||null}catch(e){}}
+    const m=location.hash.match(/^#wind-(\d+|sfc)/); if(m) lev=m[1];
+    else if(lev==null){try{const v=JSON.parse(localStorage.getItem('rsrwwind')||'{}').l; lev=v==null?null:String(v)}catch(e){}}
     if(I) return draw(); if(busy) return; busy=true;
     fetch('winds/index.json?t='+Date.now()).then(r=>{if(!r.ok) throw 0; return r.json()})
       .then(j=>{I=j; I.v=Date.now().toString(36); busy=false; draw()})
@@ -732,7 +806,7 @@ def patch_page(html):
          '<button id="t_delhi">Station Indices (7 days)</button><button id="t_wind">Upper-air Winds</button>', 1),
         ('<main id="nwp" hidden>', MAIN + '<main id="nwp" hidden>', 1),
         ('<script src="archive.js"></script>', '<script src="archive.js"></script>\n' + JS, 1),
-        ("delhi:'Station Indices: Past 7 Days',", "delhi:'Station Indices: Past 7 Days',wind:'Upper-air Wind Charts',", 1),
+        ("delhi:'Station Indices: Past 7 Days',", "delhi:'Station Indices: Past 7 Days',wind:'Surface and Upper-air Charts',", 1),
         (tabs, "['tphi','delhi','wind','ens','mme','adeck']", 2),
         ("g('delhi').hidden=t!=='delhi';", "g('delhi').hidden=t!=='delhi'; g('wind').hidden=t!=='wind';", 1),
         ("if(t==='delhi') window.DELHI_SHOW(); else if(t!=='tphi')",
