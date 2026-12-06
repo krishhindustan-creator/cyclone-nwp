@@ -9,7 +9,7 @@ Called by GitHub Actions (.github/workflows/nwp.yaml); can also be run by hand:
 Environment:  RUN_ID (YYYYMMDDHH, default: 04–15 UTC -> today 00 UTC, otherwise the latest 12 UTC run), IMD_PWD (secret),
               KEEP_DAYS (default 15), FORCE=1 (redo a run already on the site), SITE (default ./site)
 """
-import datetime as dt, glob, json, os, re, shutil, subprocess, sys, textwrap, time
+import datetime as dt, glob, json, os, re, shutil, subprocess, sys, textwrap, threading, time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = os.path.abspath(os.environ.get("SITE", os.path.join(HERE, "site")))
@@ -80,14 +80,18 @@ def run(script, tag, minutes, basin):
     # stream the output live (so the GitHub log shows progress) and keep a copy for the notes
     p = subprocess.Popen([sys.executable, "-u", path], cwd=bwork(basin), stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          text=True, bufsize=1)
+    def _stop():                      # watchdog: also stops a script that hangs silently (e.g. a frozen download)
+        if p.poll() is None:
+            p.kill(); lines.append(f"\n[timed out after {minutes} min]\n"); print(lines[-1], flush=True)
+    watchdog = threading.Timer(minutes * 60, _stop); watchdog.daemon = True; watchdog.start()
     try:
         for line in p.stdout:
             print(line, end="", flush=True); lines.append(line)
-            if time.time() - t0 > minutes * 60:
-                p.kill(); lines.append(f"\n[timed out after {minutes} min]\n"); print(lines[-1]); break
         p.wait(timeout=60)
     except Exception as e:
         p.kill(); lines.append(f"\n[stopped: {e}]\n")
+    finally:
+        watchdog.cancel()
     print(f"({(time.time() - t0) / 60:.1f} min)", flush=True)
     return "".join(lines)
 
