@@ -1157,6 +1157,9 @@ try:
     sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # GitHub Actions: rsrw_winds.py is one folder up
     import rsrw_winds; rsrw_winds.install(globals())
 except Exception as _e: print('Upper-air Winds tab not installed:', _e)
+try:
+    import rsrw_global; rsrw_global.install(globals())    # 'Global Charts' tab (WMO GTS observations, whole globe)
+except Exception as _e: print('Global Charts tab not installed:', _e)
 if __name__=='__main__':
     try: main()
     except SystemExit: raise
