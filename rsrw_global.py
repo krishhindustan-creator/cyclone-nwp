@@ -308,7 +308,7 @@ def decode_buoy(rep):
     try: k = next(j for j, g in enumerate(tk) if g.startswith('111') and len(g) == 5)
     except StopIteration: return None
     for g in tk[k + 1:]:
-        if len(g) != 5 or g[0] not in '012345': break
+        if len(g) != 5 or g[0] not in '012345' or g[:3] in ('222', '333', '444'): break
         b = g[1:]
         if g[0] == '0' and b.isdigit():
             dd, ff = int(b[:2]), int(b[2:])
@@ -695,6 +695,10 @@ def decode_all(files, now, decode_synop, wmo_pos, log=LOG):
     return B
 
 def _sf(rec, src):
+    q = lambda k, lo, hi: rec[k] if rec.get(k) is not None and lo <= rec[k] <= hi else None   # plausibility limits
+    rec = dict(rec, p=q('p', 870, 1085), t=q('t', -80, 60), td=q('td', -90, 40), tx=q('tx', -80, 60), tn=q('tn', -90, 50),
+               ws=q('ws', 0, 150), rr24=q('rr24', 0, 1500), dp24=q('dp24', -40, 40))
+    if rec['ws'] is None: rec['wd'] = None
     return [round(rec['lat'], 2), round(rec['lon'], 2), src] + [rec.get(k) for k in
             ('p', 't', 'td', 'wd', 'ws', 'ww', 'N', 'dp24', 'tx', 'tn', 'rr24', 'vis')]
 
@@ -784,19 +788,29 @@ def _bufr_one(d, bucket, count, now):
 
 # ------------------------------------------------------------------ web page files
 GDIR = 'global'
-G_KEEP_DAYS = 10                 # days of global data on the web page
+G_KEEP_DAYS = 10                 # days of whole-globe observations on the web page
+G_KEEP_INDIA_DAYS = 45           # after that, the India region (40-110 E, 10 S - 45 N) is kept up to this age
 G_MAX_SECONDS = 720              # time for the global step in one run
 G_LOCAL = 'global_web'           # local folder (inside the output folder)
 BASE_VERSION = 'b1'
-TOUCHED_G = set()
+REGION = (40, 110, -10, 45)      # lon1, lon2, lat1, lat2 of the region kept for 45 days
+EXTRA_POS = {'43086': (18.77, 79.43)}   # IMD stations missing in the station lists (Ramagundam)
 
-def _cut(): return (dt.datetime.utcnow() - dt.timedelta(days=G_KEEP_DAYS)).strftime('%Y%m%d')
+def _cut(days=None): return (dt.datetime.utcnow() - dt.timedelta(days=days or G_KEEP_DAYS)).strftime('%Y%m%d')
 
 def keep_remote(path):
     if not path.startswith(GDIR + '/'): return False
     if path in (f'{GDIR}/index.json', f'{GDIR}/state.json', f'{GDIR}/base.json', f'{GDIR}/names.json'): return True
+    try:
+        import rsrw_model as M
+        k = M.keep(path)
+        if k is not None: return k
+    except Exception: pass
     m = re.fullmatch(GDIR + r'/(\d{8})_\d\dZ/[a-z]+\.json', path)
-    return bool(m) and m[1] >= _cut()
+    return bool(m) and m[1] >= _cut(G_KEEP_INDIA_DAYS)
+
+def _in_region(v):
+    return REGION[0] <= v[1] <= REGION[1] and REGION[2] <= v[0] <= REGION[3]
 
 
 def base_map(log=LOG):
@@ -898,6 +912,7 @@ def imd_upper_air(out, gh, branch, slot, remote):
     for idx, r in d.items():
         p = W.position(idx) if hasattr(W, 'position') else None
         if r.get('pos'): p = r['pos']
+        if not p: p = EXTRA_POS.get(idx)
         if not p: continue
         lev = {}
         if r.get('L'): lev = {L: v for L, v in r['L'].items()}
@@ -948,11 +963,34 @@ def run(out, gh, branch, remote, decode_synop, log=LOG):
         except Exception as e:
             log(f"  global METAR {s}: {str(e)[:80]}")
     state['metar'] = {k: v for k, v in md.items() if k >= _cut()}
+    try:
+        import rsrw_winds as W
+    except Exception: W = None
     # India charts' RS/RW ascents go into the global upper-air data too
     try:
         import rsrw_winds as W
         for s in W.TOUCHED: B.setdefault(s, {'ua': {}, 'sf': {}, 'ac': {}})
     except Exception: W = None
+    # India charts' SYNOP (Ogimet) and METAR (AWC) reports: added where the GTS data lack a station
+    ind = state.setdefault('ind', {})
+    for back in range(0, 31, 3):
+        t = (now - dt.timedelta(hours=back)).replace(minute=0, second=0, microsecond=0)
+        t -= dt.timedelta(hours=t.hour % 3); s = t.strftime('%Y%m%d_%H')
+        for kind, src, pre in (('sfc', 'S', ''), ('metar', 'M', 'M')):
+            web = f"winds/{s}Z/{kind}.json"
+            try:
+                lf = W._SFC_FILES.get(web) if W else None
+                d = W._load(lf) if lf else (rj(web) if web in remote else None)
+            except Exception: d = None
+            if not d or not d.get('stations'): continue
+            hk = s + kind
+            if ind.get(hk) == d.get('h'): continue
+            sf = B.setdefault(s, {'ua': {}, 'sf': {}, 'ac': {}}).setdefault('ind_' + kind, {})
+            for k, r in d['stations'].items():
+                if r.get('lat') is None or r.get('lon') is None: continue
+                sf[pre + k] = _sf(r, src)
+            ind[hk] = d.get('h')
+    state['ind'] = {k: v for k, v in ind.items() if k[:8] >= _cut()}
     slots = dict(index.get('slots') or {})
     for s in sorted(B):
         if s[:8] < _cut() or s > (now + dt.timedelta(hours=3)).strftime('%Y%m%d_%H'): continue
@@ -963,17 +1001,48 @@ def run(out, gh, branch, remote, decode_synop, log=LOG):
         info = slots.setdefault(s, {})
         for k in ('ua', 'sf', 'ac'):
             new = kinds.get(k) or {}
-            if not new: continue
+            if not new and not (k == 'sf' and (kinds.get('ind_sfc') or kinds.get('ind_metar'))): continue
             web = f'{GDIR}/{s}Z/{k}.json'
             try: old = rj(web) or {}
             except Exception: old = {}
             if k == 'ua': old = _merge_ua(old, new)
             else: old.update(new)
+            if k == 'sf':
+                for kk in ('ind_sfc', 'ind_metar'):
+                    for key, v in (kinds.get(kk) or {}).items():
+                        if key not in old: old[key] = v
+                        else: old[key] = old[key][:3] + [a if a is not None else b for a, b in zip(old[key][3:], v[3:])]
             put(web, old); info[k] = len(old)
             if k == 'ua': info['ui'] = sum(1 for v in old.values() if v[2] == 'I')
-    slots = {k: v for k, v in sorted(slots.items()) if k[:8] >= _cut() and v}
+    # ECMWF analysis fields (to fill the gaps between observations)
+    try:
+        import rsrw_model as M
+        def putm(web, obj):
+            if isinstance(obj, bytes):
+                p = os.path.join(loc, web.replace('/', '_')); open(p, 'wb').write(obj); files[web] = p
+            else: put(web, obj)
+        left = G_MAX_SECONDS - (time.time() - t0)
+        for s, kind in M.run(now, state, putm, None, log, max_seconds=max(120, min(420, left))).items():
+            slots.setdefault(s, {})['m'] = kind
+    except Exception as e:
+        log(f"  model fields skipped this time ({str(e)[:120]})")
+    # older than 10 days: keep only the India region (once per hour)
+    for s, info in list(slots.items()):
+        if _cut() > s[:8] >= _cut(G_KEEP_INDIA_DAYS) and not info.get('trim') and time.time() - t0 < G_MAX_SECONDS:
+            for k in ('ua', 'sf', 'ac'):
+                web = f'{GDIR}/{s}Z/{k}.json'
+                if web not in remote: continue
+                try: d = rj(web) or {}
+                except Exception: continue
+                d = {kk: v for kk, v in d.items() if _in_region(v)}
+                put(web, d); info[k] = len(d)
+            info['trim'] = 1
+    ms = state.get('model', {})
+    for s, kind in ms.items():
+        if s in slots or s[:8] >= _cut(G_KEEP_INDIA_DAYS): slots.setdefault(s, {})['m'] = kind
+    slots = {k: v for k, v in sorted(slots.items()) if k[:8] >= _cut(G_KEEP_INDIA_DAYS) and v}
     put(f'{GDIR}/index.json', {'slots': slots, 'levels': UA_LEVELS, 'made': now.strftime('%Y-%m-%d %H:%M UTC'),
-                               'keep': G_KEEP_DAYS})
+                               'keep': G_KEEP_DAYS, 'keep_india': G_KEEP_INDIA_DAYS, 'region': REGION})
     put(f'{GDIR}/state.json', state)
     log(f"  global: {len([f for f in files if f.endswith(('ua.json','sf.json','ac.json'))])} data files written "
         f"in {time.time() - t0:.0f} s")
@@ -1011,13 +1080,15 @@ def extra_files(out, gh, branch, prev=None):
 def patch_page(html):
     edits = [
         ('</style></head><body>', GCSS + '</style></head><body>', 1),
-        ('<button id="t_metar">METAR</button>', '<button id="t_metar">METAR</button><button id="t_glob">Global Charts</button>', 1),
+        ('<button id="t_wind">Upper-air Winds</button>', '<button id="t_wind" style="display:none">Upper-air Winds</button>', 1),
+        ('<button id="t_metar">METAR</button>', '<button id="t_metar" style="display:none">METAR</button><button id="t_glob">Synoptic Chart Analysis</button>', 1),
         ('<main id="nwp" hidden>', GMAIN + '<main id="nwp" hidden>', 1),
         ('<script src="archive.js"></script>', '<script src="archive.js"></script>\n' + GJS, 1),
-        ("metar:'METAR: surface observations',", "metar:'METAR: surface observations',glob:'Global Charts: surface to upper troposphere',", 1),
+        ("metar:'METAR: surface observations',", "metar:'METAR: surface observations',glob:'Synoptic Chart Analysis: surface to upper troposphere',", 1),
         ("['tphi','delhi','wind','metar','ens','mme','adeck']", "['tphi','delhi','wind','metar','glob','ens','mme','adeck']", 2),
-        ("g('wind').hidden=!(t==='wind'||t==='metar');", "g('wind').hidden=!(t==='wind'||t==='metar'); g('glob').hidden=t!=='glob';", 1),
-        ("else if(t==='wind'||t==='metar') window.WIND_SHOW(t);", "else if(t==='wind'||t==='metar') window.WIND_SHOW(t); else if(t==='glob') window.GLOB_SHOW();", 1),
+        ("t=sp[0]; if(!T[t]) t='tphi';", "t=sp[0]; if(t==='wind'||t==='metar'){window.GLOB_LEV=sp[1]||(t==='metar'?'sfc':null); t='glob'} if(!T[t]) t='tphi';", 1),
+        ("g('wind').hidden=!(t==='wind'||t==='metar');", "g('wind').hidden=true; g('glob').hidden=t!=='glob';", 1),
+        ("else if(t==='wind'||t==='metar') window.WIND_SHOW(t);", "else if(t==='glob') window.GLOB_SHOW(window.GLOB_LEV);", 1),
     ]
     bad = [o[:60] for o, _, n in edits if html.count(o) != n]
     if bad:
@@ -1067,6 +1138,9 @@ main#glob [hidden]{display:none!important}
 .glpop .x{float:right;padding:0 7px;margin-left:8px}
 .glpop svg{display:block;margin:6px auto 0;background:#fff;border-radius:4px}
 .glnote{font-size:12px;color:var(--mut);margin:6px 0 0}
+.glhelp{font-size:12px;color:var(--mut);margin:-4px 0 6px;min-height:16px}
+.gltools button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.glmlab{font-size:11px;color:var(--mut)}
 """
 
 GMAIN = r"""<main id="glob" hidden><div id="glbox">
@@ -1074,6 +1148,15 @@ GMAIN = r"""<main id="glob" hidden><div id="glbox">
  <span class="grp"><b>Time (UTC)</b> <button id="glprev" title="Earlier">&#9664;</button><select id="glslot"></select><button id="glnext" title="Later">&#9654;</button></span>
  <span class="grp"><b>Region</b> <select id="glreg"><option value="world">World</option><option value="india" selected>India</option><option value="sasia">South Asia &amp; Indian Ocean</option><option value="asia">Asia</option><option value="mideast">Middle East &amp; Arabia</option><option value="europe">Europe</option><option value="africa">Africa</option><option value="namer">North America</option><option value="samer">South America</option><option value="austr">Australia</option><option value="pacific">West Pacific</option></select></span>
  <span class="grp"><b>Quick</b> <select id="glpre"><option value="">choose a set of layers…</option>
+  <optgroup label="Observations with ECMWF analysis in the data gaps">
+  <option value="g850">850 hPa: observed winds + analysis winds in gaps</option>
+  <option value="g925">925 hPa: observed winds + analysis winds in gaps</option>
+  <option value="g700">700 hPa: observed winds + analysis winds in gaps</option>
+  <option value="g500">500 hPa: observed winds + analysis heights and winds in gaps</option>
+  <option value="g200">200 hPa: observed winds + analysis isotachs and winds in gaps</option>
+  <option value="gsfc">Surface: station plot + analysis isobars</option>
+  <option value="gstr">850 hPa: observed winds + analysis streamlines</option></optgroup>
+  <optgroup label="Observations">
   <option value="veer">Winds 925 → 100 hPa together (veering / backing)</option>
   <option value="low">Winds 925, 850, 700 hPa (lower levels)</option>
   <option value="jet">Winds 300, 250, 200 hPa (jet level)</option>
@@ -1083,13 +1166,18 @@ GMAIN = r"""<main id="glob" hidden><div id="glbox">
   <option value="tmax">Maximum temperature</option>
   <option value="tmin">Minimum temperature</option>
   <option value="rain">24-h rainfall</option>
+  <option value="rh">Surface relative humidity</option>
   <option value="vis">Visibility + weather</option>
   <option value="s850">850 hPa wind over surface temperature</option>
-  <option value="h500">500 hPa height + 200 hPa wind</option>
   <option value="ua850">850 hPa station plot</option>
   <option value="ua500">500 hPa station plot</option>
   <option value="ua200">200 hPa station plot</option>
-  <option value="air">Aircraft winds (all levels)</option></select></span>
+  <option value="air">Aircraft winds (all levels)</option></optgroup>
+  <optgroup label="ECMWF analysis only">
+  <option value="m500">500 hPa heights + temperature</option>
+  <option value="m850">850 hPa streamlines + relative humidity</option>
+  <option value="m200">200 hPa isotachs + streamlines</option>
+  <option value="msfc">Surface isobars + 10-m wind</option></optgroup></select></span>
  <span class="mut" id="glinfo"></span>
 </div>
 <div class="gllay"><div class="row"><b>Layers drawn one over another</b> <button id="gladd">+ Add layer</button> <button id="glclr">Remove all</button>
@@ -1098,25 +1186,49 @@ GMAIN = r"""<main id="glob" hidden><div id="glbox">
   <label><input type="checkbox" id="gsP" checked>Pilot balloon</label><label><input type="checkbox" id="gsA" checked>Aircraft</label>
   <label><input type="checkbox" id="gsS" checked>SYNOP</label><label><input type="checkbox" id="gsM" checked>METAR</label>
   <label><input type="checkbox" id="gsH" checked>Ships &amp; buoys</label></span>
- <label class="glsrc"><input type="checkbox" id="gldense">more stations</label></div>
- <div id="glrows"></div></div>
+ <label class="glsrc"><input type="checkbox" id="gldense">more stations</label>
+ <label class="glsrc" title="Analysis wind barbs are drawn only where there is no observation nearby"><input type="checkbox" id="glgap" checked>analysis barbs only in data gaps</label></div>
+ <div id="glrows"></div><div class="glnote" id="glmsrc"></div></div>
 <div class="gltools">
- <span class="grp"><button id="gtpan" aria-pressed="true" title="Move / zoom the map; click a station for details">&#9995; Move / info</button>
- <button id="gtpen" title="Free-hand line">&#9998; Pen</button><button id="gtline" title="Straight line">&#8212; Line</button>
- <button id="gtarr" title="Arrow">&#10140; Arrow</button><button id="gttxt" title="Text (H, L, notes)">T Text</button>
- <button id="gtera" title="Rub out one drawing">&#9003; Eraser</button></span><span class="sep"></span>
+ <span class="grp" id="gltoolbtns">
+  <button data-t="pan" title="Move / zoom the map; click a station for its details">&#9995; View</button>
+  <button data-t="stream" title="Streamline: drag along the flow, arrows are added">&#10166; Streamline</button>
+  <button data-t="trough" title="Trough line (dashed)">&#9477; Trough</button>
+  <button data-t="ridge" title="Ridge line (zig-zag)">&#8896;&#8897; Ridge</button>
+  <button data-t="jet" title="Jet axis (thick, arrow); you can type the core speed">&#8658; Jet axis</button>
+  <button data-t="shear" title="Shear line / wind discontinuity (dash-dot)">&minus;&middot;&minus; Shear line</button>
+  <button data-t="iso" title="Isoline (isobar, isotherm, isotach, contour); you type its value">&#12336; Isoline</button>
+  <button data-t="pen" title="Free pen">&#9998; Pen</button>
+  <button data-t="arr" title="Arrow">&#10140; Arrow</button>
+  <button data-t="text" title="Text: click where it should go">T Text</button>
+  <button data-t="C" title="Cyclonic circulation (red C)">C</button>
+  <button data-t="A" title="Anticyclone (blue A)">A</button>
+  <button data-t="L" title="Low (red L)">L</button>
+  <button data-t="H" title="High (blue H)">H</button>
+  <button data-t="erase" title="Eraser: click a drawn line or symbol to remove it">&#9003; Eraser</button>
+ </span><span class="sep"></span>
  <span class="grp" id="gtcols"></span>
- <span class="grp"><select id="gtw"><option value="1.5">thin</option><option value="2.5" selected>medium</option><option value="4">thick</option></select>
- <label class="mut"><input type="checkbox" id="gtdash"> dashed</label></span><span class="sep"></span>
- <span class="grp"><button id="gtundo">&#8630; Undo</button><button id="gtclear">Clear drawing</button><button id="gtsave">&#128190; Save picture</button><button id="gtfull">&#9974; Full screen</button></span>
+ <span class="grp"><select id="gtw" title="Line thickness"><option value="1.4">Thin</option><option value="2.4" selected>Medium</option><option value="4">Thick</option></select></span><span class="sep"></span>
+ <span class="grp"><b>Analysis of</b> <select id="gtlev" title="Each level has its own drawing"></select></span><span class="sep"></span>
+ <span class="grp"><button id="gtundo" title="Undo (Ctrl+Z)">&#8630; Undo</button><button id="gtredo" title="Redo (Ctrl+Y)">&#8631; Redo</button>
+ <button id="gtclear" title="Remove the whole drawing of this level and hour">&#128465; Clear</button><button id="gthide" title="Show / hide your drawing">&#128065; Hide</button>
+ <button id="gtcopy" title="Copy a drawing of another hour or level onto this one">&#10697; Copy from…</button></span><span class="sep"></span>
+ <span class="grp"><button id="gtsave" title="Download the map with your drawing as PNG">&#11015; Save PNG</button>
+ <button id="gtexp" title="Save all your drawings as a file (to keep or move to another computer)">&#8681; Export</button>
+ <button id="gtimp" title="Load drawings from an exported file">&#8679; Import</button><input type="file" id="gtfile" accept=".json" hidden>
+ <button id="gtfull" title="Full screen">&#9974; Full screen</button></span>
 </div>
+<div class="glhelp" id="glhelp"></div>
 <div id="glview"><canvas id="glcv"></canvas>
  <div class="glzoom"><button id="glzi" title="Zoom in">+</button><button id="glzo" title="Zoom out">&minus;</button><button id="glzr" title="Back to the region">&#8634;</button></div>
  <div class="glleg" id="glleg"></div><div class="glll" id="glll"></div><div class="glpop" id="glpop" hidden></div></div>
 <p class="glnote">Observations from the WMO Global Telecommunication System as received at NOAA's NWS Telecommunication Gateway
-(radiosonde TEMP and pilot balloon PILOT in text and BUFR, SYNOP, ships, drifting buoys, aircraft AMDAR and AIREP, METAR), plus the IMD RS/RW ascents from CLIMS used on the India charts.
+(radiosonde TEMP and pilot balloon PILOT in text and BUFR, SYNOP, ships, drifting buoys, aircraft AMDAR and AIREP, METAR), the IMD RS/RW ascents from CLIMS,
+and the India SYNOP (Ogimet) and METAR (Aviation Weather Center) lists. Model fields: ECMWF IFS analysis (ECMWF open data, CC-BY-4.0); until ECMWF publishes the analysis of an hour,
+its 6- or 12-hour forecast (first guess) is shown and named so.
 Drag to move, mouse wheel or pinch to zoom; more stations appear as you zoom in. Click a station to see all its levels and a hodograph (veering / backing).
-The last <span id="glkeep">10</span> days are kept. Borders: Survey of India view.</p>
+Whole globe for the last <span id="glkeep">10</span> days; India region for <span id="glkeepi">45</span> days.
+Borders: Survey of India view.</p>
 </div></main>
 """
 
@@ -1125,31 +1237,35 @@ GJS = r"""<script>
 const g=id=>document.getElementById(id), D='global/';
 const LEV=['sfc','1000','925','850','700','600','500','400','300','250','200','150','100'];
 const LNAME=l=>l==='sfc'?'Surface':l+' hPa';
-const SPRM=[['stn','Station plot'],['wind','Wind'],['p','MSL pressure / QNH'],['t','Temperature'],['td','Dew point'],['tx','Max temperature'],['tn','Min temperature'],
-  ['rr24','24-h rainfall'],['vis','Visibility'],['N','Total cloud (okta)'],['dp24','24-h pressure change'],['ww','Present weather']];
-const UPRM=[['stn','Station plot'],['wind','Wind'],['t','Temperature'],['td','Dew point'],['dd','T − Td (dryness)'],['z','Height (dam)']];
+const SPRM=[['stn','Station plot'],['wind','Wind'],['p','MSL pressure / QNH'],['t','Temperature'],['td','Dew point'],['rh','Relative humidity'],['tx','Max temperature'],['tn','Min temperature'],
+  ['rr24','24-h rainfall'],['vis','Visibility'],['N','Total cloud (okta)'],['dp24','24-h pressure change'],['ww','Present weather'],
+  ['mp','ECMWF isobars (MSL pressure)'],['mw','ECMWF 10-m wind'],['ms','ECMWF 10-m streamlines'],['mt','ECMWF 2-m isotherms'],['mr','ECMWF 2-m relative humidity (shaded)'],['mi','ECMWF 10-m isotachs (shaded)']];
+const UPRM=[['stn','Station plot'],['wind','Wind'],['t','Temperature'],['td','Dew point'],['dd','T − Td (dryness)'],['rh','Relative humidity'],['z','Height (dam)'],
+  ['mw','ECMWF wind'],['ms','ECMWF streamlines'],['mz','ECMWF height contours'],['mt','ECMWF isotherms'],['mr','ECMWF relative humidity (shaded)'],['mi','ECMWF isotachs (shaded)']];
+const PNAME=(L)=>((L.lev==='sfc'?SPRM:UPRM).find(p=>p[0]===L.prm)||['',''])[1];
 const RAMP={'1000':'#8c510a','925':'#d7191c','850':'#f46d43','700':'#e6a100','600':'#a6c400','500':'#1a9850','400':'#0aa1a1','300':'#2c7bb6','250':'#3f48cc','200':'#7b3294','150':'#c51b7d','100':'#111111','sfc':'#111111'};
+const MCOL={mw:'#5a5a5a',ms:'#4a4a4a',mz:'#1f5fa8',mp:'#1f5fa8',mt:'#d62728',mr:'#2e7d32',mi:'#7b3294'};
 const REG={world:[-180,180,-62,80],india:[60,100,4,38],sasia:[40,110,-15,40],asia:[25,150,-12,70],mideast:[25,75,5,45],europe:[-25,45,33,72],
   africa:[-22,55,-37,38],namer:[-135,-55,12,62],samer:[-85,-30,-56,14],austr:[105,180,-48,-5],pacific:[95,180,-10,50]};
 const WW={4:'FU',5:'HZ',6:'DU',7:'DU',10:'BR',11:'MIFG',17:'TS',18:'SQ',19:'FC',31:'DS',45:'FG',51:'-DZ',53:'DZ',55:'+DZ',61:'-RA',63:'RA',65:'+RA',
   71:'-SN',73:'SN',75:'+SN',80:'SHRA',82:'+SHRA',85:'SHSN',89:'GR',95:'TS',97:'+TS'};
 const wwTxt=w=>{if(w==null)return '';if(WW[w])return WW[w];if(w>=95)return 'TS';if(w>=80)return 'SH';if(w>=70)return 'SN';if(w>=60)return 'RA';if(w>=50)return 'DZ';if(w>=40)return 'FG';if(w>=30)return 'DS';if(w>=20)return '';if(w>=13&&w<=19)return 'TS';return ''};
-// surface record: [lat,lon,src,p,t,td,wd,ws,ww,N,dp24,tx,tn,rr24,vis]
 const SI={p:3,t:4,td:5,wd:6,ws:7,ww:8,N:9,dp24:10,tx:11,tn:12,rr24:13,vis:14};
-let IDX=null,BASE=null,NAMES=null,slot=null,DATA={},cv,cx,W=0,H=0,dpr=1;
-let view={cx:80,cy:21,s:20}, layers=[], drawn=[], tool='pan', col='#d62728', strokes=[], cur=null, popAt=null, wanted=false;
-const COLS=['#d62728','#1f5fa8','#2ca02c','#111111','#ff7f0e','#9467bd','#8c564b','#e377c2'];
-const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const rhOf=(t,td)=>(t==null||td==null)?null:Math.max(0,Math.min(100,100*Math.exp(17.625*td/(243.04+td))/Math.exp(17.625*t/(243.04+t))));
+let IDX=null,BASE=null,NAMES=null,slot=null,DATA={},MF={},cv,cx,W=0,H=0,dpr=1;
+let view={cx:80,cy:21,s:20}, layers=[], drawn=[];
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
 const fmt=(v,d)=>v==null?'':(+v).toFixed(d);
+const hrTxt=s=>`${s.slice(6,8)}-${s.slice(4,6)}-${s.slice(0,4)} ${s.slice(9,11)} UTC`;
 
 // ---------------------------------------------------------------- loading
 async function getJSON(p,nc){const r=await fetch(p+(nc?'?t='+Date.now():'?v='+encodeURIComponent(IDX&&IDX.made||'')),{cache:nc?'no-store':'default'});if(!r.ok)throw new Error(r.status);return r.json()}
 async function loadIndex(){
-  try{IDX=await getJSON(D+'index.json',1)}catch(e){g('glinfo').textContent='Global data not available yet (it appears after the next T-phi run).';return}
-  g('glkeep').textContent=IDX.keep||10;
+  try{IDX=await getJSON(D+'index.json',1)}catch(e){g('glinfo').textContent='Data not available yet (they appear after the next T-phi run).';return}
+  g('glkeep').textContent=IDX.keep||10;g('glkeepi').textContent=IDX.keep_india||45;
   const ks=Object.keys(IDX.slots||{}).sort().reverse(), sel=g('glslot'); sel.innerHTML='';
   ks.forEach(k=>{const v=IDX.slots[k],o=document.createElement('option');o.value=k;
-    o.textContent=`${k.slice(6,8)}-${k.slice(4,6)}-${k.slice(0,4)} ${k.slice(9,11)} UTC`+(v.ua?`  · ${v.ua} soundings`:'')+(v.ac?`  · ${v.ac} aircraft`:'');sel.appendChild(o)});
+    o.textContent=hrTxt(k)+(v.ua?`  · ${v.ua} soundings`:'')+(v.m?(v.m==='an'?'  · analysis':'  · first guess'):'')+(v.trim?'  · India region':'');sel.appendChild(o)});
   const best=ks.find(k=>(IDX.slots[k].ua||0)>50&&(IDX.slots[k].sf||0)>1000)||ks[0];
   slot=(LS.get('glslot')&&ks.includes(LS.get('glslot')))?LS.get('glslot'):best; sel.value=slot;
   if(!BASE){try{const b=await getJSON(D+'base.json');BASE={c:dec(b.c),s:dec(b.s)}}catch(e){BASE={c:[],s:[]}}}
@@ -1159,43 +1275,74 @@ function dec(rs){return rs.map(a=>{const o=new Float32Array(a.length);let x=a[0]
 async function loadSlot(){
   const v=(IDX.slots||{})[slot]||{}; LS.set('glslot',slot);
   if(!DATA[slot]){DATA[slot]={};g('glinfo').textContent='loading…';
-    await Promise.all(['ua','sf','ac'].map(async k=>{if(v[k]){try{DATA[slot][k]=await getJSON(D+slot+'Z/'+k+'.json')}catch(e){DATA[slot][k]={}}}else DATA[slot][k]={}}))}
-  info(); loadStrokes(); draw();
+    await Promise.all(['ua','sf','ac'].map(async k=>{if(v[k]){try{DATA[slot][k]=await getJSON(D+slot+'Z/'+k+'.json')}catch(e){DATA[slot][k]={}}}else DATA[slot][k]={}}));
+    if(v.m){try{DATA[slot].meta=await getJSON(D+slot+'Z/model.json')}catch(e){}}}
+  info(); loadObjs(); draw();
 }
 function info(){const d=DATA[slot]||{},c={};
   const cnt=(o,f)=>Object.values(o||{}).forEach(r=>{const k=f(r);c[k]=(c[k]||0)+1});
   cnt(d.ua,r=>r[2]==='I'?'IMD RS/RW':(r[2]==='P'?'pilot balloon':'radiosonde'));cnt(d.sf,r=>({S:'SYNOP',M:'METAR',H:'ship',Y:'buoy'})[r[2]]||'other');
   if(d.ac)c.aircraft=Object.keys(d.ac).length;
-  g('glinfo').textContent=Object.entries(c).map(([k,n])=>`${n} ${k}`).join(' · ')+(IDX.made?`  (updated ${IDX.made})`:'')}
+  g('glinfo').textContent=Object.entries(c).map(([k,n])=>`${n} ${k}`).join(' · ')+(IDX.made?`  (updated ${IDX.made})`:'');
+  const m=d.meta;g('glmsrc').textContent=m?`Model fields at ${hrTxt(slot)}: ${m.src}, ${m.run} run${m.step?' + '+m.step+' h':''}.`:'No ECMWF fields at this hour (they are made for 00, 06, 12 and 18 UTC).'}
+// model fields: one file per grid and level (u v gh t r, or msl 10u 10v 2t 2d), int16 row differences, gzip
+function field(lev,gr){const m=(DATA[slot]||{}).meta;if(!m)return null;
+  const k=slot+'|'+gr+'|'+lev;if(k in MF)return MF[k] instanceof Promise?null:MF[k];
+  MF[k]=(async()=>{try{const G=m.grids[gr],r=await fetch(D+slot+'Z/m'+gr.slice(1)+'_'+lev+'.gz');if(!r.ok)throw 0;
+    const buf=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
+    const a=new Int16Array(buf),n=G.nx*G.ny,vars=lev==='sfc'?m.surf:m.upper,o={G};
+    vars.forEach(([nm,sc],vi)=>{const f=new Float32Array(n);for(let j=0;j<G.ny;j++){let acc=0;const b=vi*n+j*G.nx;for(let i=0;i<G.nx;i++){acc+=a[b+i];f[j*G.nx+i]=acc*sc}}
+      o[{'10u':'u','10v':'v','2t':'t','2d':'td'}[nm]||nm]=f});
+    if(lev==='sfc'&&o.t&&o.td){o.r=new Float32Array(n);for(let i=0;i<n;i++)o.r[i]=rhOf(o.t[i],o.td[i])}
+    MF[k]=o}catch(e){MF[k]=null}draw()})();return null}
+function gridFor(lev){const m=(DATA[slot]||{}).meta;if(!m)return null;
+  const g2=m.grids.g2,lo0=LON(0),lo1=LON(W),la0=LAT(H),la1=LAT(0);
+  const inside=lo0>=g2.lon0&&lo1<=g2.lon0+(g2.nx-1)*g2.d&&la1<=g2.lat0&&la0>=g2.lat0-(g2.ny-1)*g2.d;
+  const old=slot.slice(0,8)<(new Date(Date.now()-7*864e5)).toISOString().slice(0,10).replace(/-/g,'');
+  const pref=(inside&&view.s>=7)||old?['g2','g1']:['g1','g2'];
+  for(const gr of pref){const f=field(lev,gr);if(f)return f;const k=slot+'|'+gr+'|'+lev;if(MF[k]===null)continue;return null}return null}
+function samp(F,a,lon,lat){const G=F.G;let x=(lon-G.lon0)/G.d,y=(G.lat0-lat)/G.d;
+  if(G.nx===360){x=((x%360)+360)%360}else if(x<0||x>G.nx-1)return NaN;if(y<0||y>G.ny-1)return NaN;
+  const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,i1=G.nx===360?(i+1)%360:Math.min(i+1,G.nx-1),j1=Math.min(j+1,G.ny-1);
+  return a[j*G.nx+i]*(1-fx)*(1-fy)+a[j*G.nx+i1]*fx*(1-fy)+a[j1*G.nx+i]*(1-fx)*fy+a[j1*G.nx+i1]*fx*fy}
 
 // ---------------------------------------------------------------- layers
 function rowsUI(){const box=g('glrows');box.innerHTML='';
   layers.forEach((L,i)=>{const r=document.createElement('div');r.className='row';
     const lv=document.createElement('select');LEV.forEach(l=>lv.add(new Option(LNAME(l),l)));lv.value=L.lev;
-    const pr=document.createElement('select');const fill=()=>{pr.innerHTML='';(L.lev==='sfc'?SPRM:UPRM).forEach(([k,t])=>pr.add(new Option(t,k)));
-      if(![...pr.options].some(o=>o.value===L.prm))L.prm='wind';pr.value=L.prm};fill();
+    const pr=document.createElement('select');const fill=()=>{pr.innerHTML='';const P=L.lev==='sfc'?SPRM:UPRM;
+      const og1=document.createElement('optgroup');og1.label='Observations';const og2=document.createElement('optgroup');og2.label='ECMWF analysis';
+      P.forEach(([k,t])=>(k[0]==='m'&&k.length===2?og2:og1).appendChild(new Option(t,k)));pr.append(og1,og2);
+      if(!P.some(p=>p[0]===L.prm))L.prm=L.prm[0]==='m'&&L.prm.length===2?(L.lev==='sfc'?'mp':'mz'):'wind';pr.value=L.prm};fill();
     const c=document.createElement('input');c.type='color';c.value=L.col;
     const sh=document.createElement('label');sh.className='glsrc';sh.innerHTML='<input type="checkbox"'+(L.on!==false?' checked':'')+'>show';
-    const up=document.createElement('button');up.textContent='↑';up.title='Draw later (on top)';const rm=document.createElement('button');rm.textContent='✕';rm.title='Remove layer';
-    lv.onchange=()=>{L.lev=lv.value;fill();save();draw()};pr.onchange=()=>{L.prm=pr.value;save();draw()};c.oninput=()=>{L.col=c.value;save();draw()};
+    const up=document.createElement('button');up.textContent='↓';up.title='Draw later (on top of the layers above)';const rm=document.createElement('button');rm.textContent='✕';rm.title='Remove layer';
+    lv.onchange=()=>{L.lev=lv.value;fill();save();draw()};pr.onchange=()=>{L.prm=pr.value;if(MCOL[L.prm])L.col=MCOL[L.prm];rowsUI();save();draw()};c.oninput=()=>{L.col=c.value;save();draw()};
     sh.firstChild.onchange=e=>{L.on=e.target.checked;save();draw()};
-    up.onclick=()=>{if(i>0){[layers[i-1],layers[i]]=[layers[i],layers[i-1]];rowsUI();save();draw()}};
+    up.onclick=()=>{if(i<layers.length-1){[layers[i+1],layers[i]]=[layers[i],layers[i+1]];rowsUI();save();draw()}};
     rm.onclick=()=>{layers.splice(i,1);rowsUI();save();draw()};
     r.append(`${i+1}.`,lv,pr,c,sh,up,rm);box.appendChild(r)});
   legend()}
-function save(){LS.set('gllayers',JSON.stringify(layers));legend()}
-function legend(){g('glleg').innerHTML=layers.filter(L=>L.on!==false).map(L=>`<span><i style="background:${L.col}"></i>${LNAME(L.lev)} ${((L.lev==='sfc'?SPRM:UPRM).find(p=>p[0]===L.prm)||['',''])[1]}</span>`).join('')||'<span>add a layer</span>'}
-function preset(k){const W=(lv)=>lv.map(l=>({lev:l,prm:'wind',col:RAMP[l]}));
-  const P={veer:W(['925','850','700','500','300','200','100']),low:W(['925','850','700']),jet:W(['300','250','200']),
-    sfc:[{lev:'sfc',prm:'stn',col:'#111111'}],sfcp:[{lev:'sfc',prm:'p',col:'#1f5fa8'},{lev:'sfc',prm:'wind',col:'#111111'}],
-    sfct:[{lev:'sfc',prm:'t',col:'#d62728'},{lev:'sfc',prm:'wind',col:'#111111'}],tmax:[{lev:'sfc',prm:'tx',col:'#d62728'}],tmin:[{lev:'sfc',prm:'tn',col:'#1f5fa8'}],
-    rain:[{lev:'sfc',prm:'rr24',col:'#2ca02c'}],vis:[{lev:'sfc',prm:'vis',col:'#7b3294'},{lev:'sfc',prm:'ww',col:'#d62728'}],
-    s850:[{lev:'sfc',prm:'t',col:'#d62728'},{lev:'850',prm:'wind',col:'#1f5fa8'}],h500:[{lev:'500',prm:'z',col:'#1f5fa8'},{lev:'200',prm:'wind',col:'#7b3294'}],
-    ua850:[{lev:'850',prm:'stn',col:'#111111'}],ua500:[{lev:'500',prm:'stn',col:'#111111'}],ua200:[{lev:'200',prm:'stn',col:'#111111'}],
-    air:[{lev:'300',prm:'wind',col:RAMP['300'],ac:1},{lev:'250',prm:'wind',col:RAMP['250']},{lev:'200',prm:'wind',col:RAMP['200']},{lev:'500',prm:'wind',col:RAMP['500']},{lev:'700',prm:'wind',col:RAMP['700']},{lev:'850',prm:'wind',col:RAMP['850']}]}[k];
-  if(!P)return; layers=P.map(o=>Object.assign({on:true},o)); if(k==='air'){['I','T','P','S','M','H'].forEach(s=>g('gs'+s).checked=false);g('gsA').checked=true}
-  else ['I','T','P','A','S','M','H'].forEach(s=>g('gs'+s).checked=true);
-  rowsUI();save();draw()}
+function save(){LS.set('gllayers2',JSON.stringify(layers));legend()}
+function legend(){const on=layers.filter(L=>L.on!==false);let h=on.map(L=>`<span><i style="background:${L.col}"></i>${LNAME(L.lev)} ${PNAME(L)}</span>`).join('')||'<span>add a layer</span>';
+  for(const L of on)if(L.prm==='mi'||L.prm==='mr'){const sc=SH[L.prm][L.lev==='sfc'?'sfc':'up'];
+    h+='<br><span>'+(L.prm==='mi'?'Isotachs (kt) '+LNAME(L.lev):'RH (%) '+LNAME(L.lev))+':</span>'+sc.map(([v,c])=>`<span><i style="width:12px;height:10px;background:rgba(${c.join(',')})"></i>≥${v}</span>`).join('')}
+  g('glleg').innerHTML=h}
+function preset(k){const Wn=lv=>lv.map(l=>({lev:l,prm:'wind',col:RAMP[l]}));const M=(l,p,c)=>({lev:l,prm:p,col:c||MCOL[p]});const O=(l,p,c)=>({lev:l,prm:p,col:c});
+  const P={g850:[M('850','mw'),O('850','wind','#d62728')],g925:[M('925','mw'),O('925','wind','#d62728')],g700:[M('700','mw'),O('700','wind','#d62728')],
+    g500:[M('500','mz'),M('500','mw'),O('500','wind','#d62728')],g200:[M('200','mi'),M('200','mw'),O('200','wind','#d62728')],
+    gsfc:[M('sfc','mp'),O('sfc','stn','#111111')],gstr:[M('850','ms'),O('850','wind','#d62728')],
+    veer:Wn(['925','850','700','500','300','200','100']),low:Wn(['925','850','700']),jet:Wn(['300','250','200']),
+    sfc:[O('sfc','stn','#111111')],sfcp:[O('sfc','p','#1f5fa8'),O('sfc','wind','#111111')],
+    sfct:[O('sfc','t','#d62728'),O('sfc','wind','#111111')],tmax:[O('sfc','tx','#d62728')],tmin:[O('sfc','tn','#1f5fa8')],
+    rain:[O('sfc','rr24','#2ca02c')],rh:[O('sfc','rh','#2e7d32')],vis:[O('sfc','vis','#7b3294'),O('sfc','ww','#d62728')],
+    s850:[O('sfc','t','#d62728'),O('850','wind','#1f5fa8')],
+    ua850:[O('850','stn','#111111')],ua500:[O('500','stn','#111111')],ua200:[O('200','stn','#111111')],
+    air:['300','250','200','500','700','850'].map(l=>O(l,'wind',RAMP[l])),
+    m500:[M('500','mt'),M('500','mz')],m850:[M('850','mr'),M('850','ms')],m200:[M('200','mi'),M('200','ms')],msfc:[M('sfc','mp'),M('sfc','mw')]}[k];
+  if(!P)return; layers=P.map(o=>Object.assign({on:true},o));
+  if(k==='air'){['I','T','P','S','M','H'].forEach(s=>g('gs'+s).checked=false);g('gsA').checked=true}else ['I','T','P','A','S','M','H'].forEach(s=>g('gs'+s).checked=true);
+  setDlev(layers[layers.length-1].lev);rowsUI();save();draw()}
 
 // ---------------------------------------------------------------- projection
 const X=lon=>(lon-view.cx)*view.s+W/2, Y=lat=>(view.cy-lat)*view.s+H/2;
@@ -1205,95 +1352,164 @@ function clamp(){view.s=Math.max(Math.min(W/360,H/150)*0.9,Math.min(view.s,900))
   if(view.cx>180)view.cx-=360;if(view.cx<-180)view.cx+=360}
 function shifts(){const out=[];for(const k of[-360,0,360]){const a=X(-180+k),b=X(180+k);if(b>=0&&a<=W)out.push(k)}return out}
 
-// ---------------------------------------------------------------- drawing the map
+// ---------------------------------------------------------------- map
 function size(){const r=g('glview').getBoundingClientRect();dpr=window.devicePixelRatio||1;W=r.width;H=r.height;cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);cx.setTransform(dpr,0,0,dpr,0,0)}
 let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render(cx,W,H,true)})}
 function render(c,w,h,live){
   c.save();c.fillStyle='#dfeaf3';c.fillRect(0,0,w,h);
   const ks=shifts();
-  if(BASE){c.lineJoin='round';
-    const ring=(a,k)=>{c.moveTo(X(a[0]+k),Y(a[1]));for(let i=2;i<a.length;i+=2)c.lineTo(X(a[i]+k),Y(a[i+1]))};
-    c.beginPath();for(const k of ks)for(const a of BASE.c)ring(a,k);c.fillStyle='#fbfaf3';c.fill('evenodd');
-    if(view.s>12){c.beginPath();for(const k of ks)for(const a of BASE.s)ring(a,k);c.strokeStyle='#a9a9a9';c.lineWidth=.6;c.stroke()}
+  const ring=(a,k)=>{c.moveTo(X(a[0]+k),Y(a[1]));for(let i=2;i<a.length;i+=2)c.lineTo(X(a[i]+k),Y(a[i+1]))};
+  if(BASE){c.lineJoin='round';c.beginPath();for(const k of ks)for(const a of BASE.c)ring(a,k);c.fillStyle='#fbfaf3';c.fill('evenodd')}
+  for(const L of layers)if(L.on!==false&&(L.prm==='mr'||L.prm==='mi'))shade(c,L,ks);      // shading lies under the outlines
+  if(BASE){if(view.s>12){c.beginPath();for(const k of ks)for(const a of BASE.s)ring(a,k);c.strokeStyle='#a9a9a9';c.lineWidth=.6;c.stroke()}
     c.beginPath();for(const k of ks)for(const a of BASE.c)ring(a,k);c.strokeStyle='#5b5b5b';c.lineWidth=.8;c.stroke()}
-  // graticule
   const st=view.s>60?2:view.s>25?5:view.s>8?10:20;c.strokeStyle='rgba(60,80,110,.22)';c.lineWidth=.6;c.setLineDash([3,4]);c.beginPath();
   const lo0=Math.floor(LON(0)/st)*st,lo1=LON(w),la0=Math.floor(LAT(h)/st)*st,la1=LAT(0);
   for(let lo=lo0;lo<=lo1;lo+=st){c.moveTo(X(lo),0);c.lineTo(X(lo),h)}for(let la=la0;la<=la1;la+=st){c.moveTo(0,Y(la));c.lineTo(w,Y(la))}c.stroke();c.setLineDash([]);
-  c.fillStyle='rgba(40,60,90,.75)';c.font='10px system-ui,sans-serif';
+  c.fillStyle='rgba(40,60,90,.75)';c.font='10px system-ui,sans-serif';c.textAlign='left';c.textBaseline='alphabetic';
   for(let lo=lo0;lo<=lo1;lo+=st){const L=((lo+540)%360)-180;c.fillText(Math.abs(L)+(L<0?'W':L>0&&L<180?'E':''),X(lo)+2,h-3)}
   for(let la=la0;la<=la1;la+=st)if(la>-90&&la<90)c.fillText(Math.abs(la)+(la<0?'S':la>0?'N':''),2,Y(la)-2);
   drawn=[];
-  const d=DATA[slot]||{};
-  // upper-air stations chosen once for all upper layers (the same stations at every level: veering / backing)
-  const uaL=layers.filter(L=>L.on!==false&&L.lev!=='sfc'), dense=g('gldense').checked;
+  const d=DATA[slot]||{}, dense=g('gldense').checked;
   const okU=r=>r[2]==='I'?g('gsI').checked:r[2]==='P'?g('gsP').checked:g('gsT').checked;
+  const okS=r=>r[2]==='S'?g('gsS').checked:r[2]==='M'?g('gsM').checked:g('gsH').checked;
+  const uaL=layers.filter(L=>L.on!==false&&L.lev!=='sfc'&&!isM(L));
   let uaSel=[];
   if(uaL.length){const cell=(uaL.some(L=>L.prm==='stn')?62:uaL.length>2?46:38)*(dense?.6:1);
     const cand=Object.entries(d.ua||{}).filter(([k,r])=>okU(r)&&uaL.some(L=>r[3][L.lev]));
     cand.sort((a,b)=>pri(a[1])-pri(b[1]));uaSel=declutter(cand,cell,ks)}
   for(const L of layers){if(L.on===false)continue;
-    if(L.lev==='sfc'){const okS=r=>r[2]==='S'?g('gsS').checked:r[2]==='M'?g('gsM').checked:g('gsH').checked;
-      const cell=(L.prm==='stn'?64:L.prm==='wind'?34:30)*(dense?.6:1);
+    if(isM(L)){if(L.prm!=='mr'&&L.prm!=='mi')modelLayer(c,L,ks,d,okU,okS);continue}
+    if(L.lev==='sfc'){const cell=(L.prm==='stn'?64:L.prm==='wind'?34:30)*(dense?.6:1);
       const cand=Object.entries(d.sf||{}).filter(([k,r])=>okS(r)&&hasS(r,L.prm));cand.sort((a,b)=>'SMHY'.indexOf(a[1][2])-'SMHY'.indexOf(b[1][2]));
       for(const [k,r,x,y] of declutter(cand,cell,ks)){drawSfc(c,r,L,x,y);if(live)drawn.push({x,y,k,r,t:'sf'})}}
     else{for(const [k,r,x,y] of uaSel){const v=r[3][L.lev];if(!v)continue;drawUa(c,v,L,x,y,r[0]);if(live)drawn.push({x,y,k,r,t:'ua'})}
-      if(g('gsA').checked&&(L.prm==='wind'||L.prm==='t'||L.prm==='stn')){
+      if(g('gsA').checked&&['wind','t','stn'].includes(L.prm)){
         const cand=Object.entries(d.ac||{}).filter(([k,r])=>String(r[2])===L.lev);
         for(const [k,r,x,y] of declutter(cand,(L.prm==='stn'?50:30)*(dense?.6:1),ks)){
           drawUa(c,[r[3],r[4],null,r[5],null],L,x,y,r[0],1);if(live)drawn.push({x,y,k,r,t:'ac'})}}}}
-  // annotations
-  drawStrokes(c);
+  drawObjs(c);
   c.restore()}
+const isM=L=>L.prm.length===2&&L.prm[0]==='m';
 const pri=r=>r[2]==='I'?0:r[2]==='T'?1:r[2]==='B'?2:3;
 function declutter(cand,cell,ks){const occ=new Set(),out=[];
   for(const [k,r] of cand){for(const s of ks){const x=X(r[1]+s),y=Y(r[0]);if(x<-20||y<-20||x>W+20||y>H+20)continue;
     const key=Math.floor(x/cell)+','+Math.floor(y/cell);if(occ.has(key))continue;occ.add(key);out.push([k,r,x,y])}}return out}
-function hasS(r,p){if(p==='stn')return r[SI.t]!=null||r[SI.ws]!=null||r[SI.p]!=null;if(p==='wind')return r[SI.ws]!=null;return r[SI[p]]!=null&&!(p==='ww'&&!wwTxt(r[SI.ww]))}
+function hasS(r,p){if(p==='stn')return r[SI.t]!=null||r[SI.ws]!=null||r[SI.p]!=null;if(p==='wind')return r[SI.ws]!=null;if(p==='rh')return r[SI.t]!=null&&r[SI.td]!=null;return r[SI[p]]!=null&&!(p==='ww'&&!wwTxt(r[SI.ww]))}
 function txt(c,s,x,y,col,al,size,bold){if(s===''||s==null)return;c.font=(bold?'600 ':'')+(size||11)+'px system-ui,sans-serif';c.textAlign=al||'center';c.textBaseline='middle';
   c.lineWidth=3;c.strokeStyle='rgba(255,255,255,.92)';c.strokeText(s,x,y);c.fillStyle=col;c.fillText(s,x,y)}
 function dot(c,x,y,col,sq){c.fillStyle=col;c.beginPath();if(sq)c.rect(x-2.2,y-2.2,4.4,4.4);else c.arc(x,y,2.3,0,7);c.fill()}
-function barb(c,x,y,dir,kt,col,lat,len){if(kt==null)return;const zf=Math.max(1,Math.min(1.7,view.s/45));len=(len||24)*zf;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=1.3;
+function barb(c,x,y,dir,kt,col,lat,len,lw){if(kt==null)return;const zf=Math.max(1,Math.min(1.7,view.s/45));len=(len||24)*zf;c.strokeStyle=col;c.fillStyle=col;c.lineWidth=lw||1.3;
   if(kt<2.5||dir==null){c.beginPath();c.arc(x,y,4,0,7);c.stroke();return}
   const a=dir*Math.PI/180,sx=Math.sin(a),sy=-Math.cos(a),sg=lat<0?-1:1,fx=-sy*sg,fy=sx*sg;
   c.beginPath();c.moveTo(x,y);c.lineTo(x+sx*len,y+sy*len);c.stroke();
   let k=Math.round(kt/5)*5,p=len;const sp=4*zf,fl=9*zf;
   while(k>=50){c.beginPath();c.moveTo(x+sx*p,y+sy*p);c.lineTo(x+sx*(p-sp*1.3)+fx*fl,y+sy*(p-sp*1.3)+fy*fl);c.lineTo(x+sx*(p-sp*1.6),y+sy*(p-sp*1.6));c.fill();p-=sp*1.9;k-=50}
-  let first=true;while(k>=10){c.beginPath();c.moveTo(x+sx*p,y+sy*p);c.lineTo(x+sx*(p+2.5)+fx*fl,y+sy*(p+2.5)+fy*fl);c.stroke();p-=sp;k-=10;first=false}
+  while(k>=10){c.beginPath();c.moveTo(x+sx*p,y+sy*p);c.lineTo(x+sx*(p+2.5)+fx*fl,y+sy*(p+2.5)+fy*fl);c.stroke();p-=sp;k-=10}
   if(k>=5){if(p===len)p-=sp;c.beginPath();c.moveTo(x+sx*p,y+sy*p);c.lineTo(x+sx*(p+1.3)+fx*fl/2,y+sy*(p+1.3)+fy*fl/2);c.stroke()}}
-function drawSfc(c,r,L,x,y){const col=L.col,v=i=>r[i],src=r[2],sq=src==='M';
+function drawSfc(c,r,L,x,y){const col=L.col,v=i=>r[i],sq=r[2]==='M';
   if(L.prm==='stn'){dot(c,x,y,'#333',sq);barb(c,x,y,v(SI.wd),v(SI.ws),col,r[0],22);
     txt(c,fmt(v(SI.t),0),x-9,y-8,'#c0392b','right',11,1);txt(c,fmt(v(SI.td),0),x-9,y+9,'#1e8449','right',11);
     if(v(SI.p)!=null)txt(c,String(Math.round(v(SI.p)*10)%1000).padStart(3,'0'),x+9,y-8,'#1f3f8a','left',11);
     const w=wwTxt(v(SI.ww));if(w)txt(c,w,x+9,y+9,'#7b3294','left',10,1);return}
   if(L.prm==='wind'){dot(c,x,y,col,sq);barb(c,x,y,v(SI.wd),v(SI.ws),col,r[0]);return}
-  const map={p:[1,0],t:[0,0],td:[0,0],tx:[0,0],tn:[0,0],rr24:[0,1],vis:[0,1],N:[0,0],dp24:[0,1]};
   if(L.prm==='ww'){txt(c,wwTxt(v(SI.ww)),x,y,col,'center',11,1);return}
+  if(L.prm==='rh'){const rh=rhOf(v(SI.t),v(SI.td));if(rh==null)return;dot(c,x,y,col,sq);txt(c,rh.toFixed(0),x,y-9,col,'center',11,1);return}
   let val=v(SI[L.prm]);if(val==null)return;dot(c,x,y,col,sq);
-  let s=L.prm==='p'?val.toFixed(1):L.prm==='rr24'?(val<0.05?'tr':(val>=10?val.toFixed(0):val.toFixed(1))):L.prm==='vis'?(val>=10?'10+':val<1?(val*1000).toFixed(0)+'m':val.toFixed(val<5?1:0)):L.prm==='dp24'?(val>0?'+':'')+val.toFixed(1):(+val).toFixed(map[L.prm]?map[L.prm][0]:0);
+  const s=L.prm==='p'?val.toFixed(1):L.prm==='rr24'?(val<0.05?'tr':(val>=10?val.toFixed(0):val.toFixed(1))):L.prm==='vis'?(val>=10?'10+':val<1?(val*1000).toFixed(0)+'m':val.toFixed(val<5?1:0)):L.prm==='dp24'?(val>0?'+':'')+val.toFixed(1):(+val).toFixed(0);
   txt(c,s,x,y-9,col,'center',11,1)}
 function drawUa(c,v,L,x,y,lat,ac){const col=L.col;
   if(L.prm==='wind'){if(v[1]==null)return;dot(c,x,y,col,ac);barb(c,x,y,v[0],v[1],col,lat);return}
   if(L.prm==='stn'){dot(c,x,y,'#333',ac);barb(c,x,y,v[0],v[1],col,lat,22);txt(c,fmt(v[3],0),x-9,y-8,'#c0392b','right',11,1);
     if(v[3]!=null&&v[4]!=null)txt(c,fmt(v[3]-v[4],0),x-9,y+9,'#1e8449','right',11);if(v[2]!=null)txt(c,Math.round(v[2]/10),x+9,y-8,'#1f3f8a','left',11);return}
-  const s=L.prm==='t'?fmt(v[3],0):L.prm==='td'?fmt(v[4],0):L.prm==='dd'?(v[3]!=null&&v[4]!=null?fmt(v[3]-v[4],0):''):L.prm==='z'?(v[2]!=null?Math.round(v[2]/10):''):'';
+  const s=L.prm==='t'?fmt(v[3],0):L.prm==='td'?fmt(v[4],0):L.prm==='dd'?(v[3]!=null&&v[4]!=null?fmt(v[3]-v[4],0):''):L.prm==='rh'?(v[3]!=null&&v[4]!=null?rhOf(v[3],v[4]).toFixed(0):''):L.prm==='z'?(v[2]!=null?Math.round(v[2]/10):''):'';
   if(s==='')return;dot(c,x,y,col,ac);txt(c,s,x,y-9,col,'center',11,1)}
+
+// ---------------------------------------------------------------- ECMWF fields
+const KT=1.94384;
+function visRange(F){const G=F.G,lo0=LON(0),lo1=LON(W),la0=LAT(H),la1=LAT(0);
+  let i0=Math.floor((lo0-G.lon0)/G.d)-1,i1=Math.ceil((lo1-G.lon0)/G.d)+1,j0=Math.max(0,Math.floor((G.lat0-la1)/G.d)-1),j1=Math.min(G.ny-1,Math.ceil((G.lat0-la0)/G.d)+1);
+  if(G.nx!==360){i0=Math.max(0,i0);i1=Math.min(G.nx-1,i1)}else if(i1-i0>720){i0=-180;i1=540}
+  return [i0,i1,j0,j1]}
+const at=(F,a,i,j)=>{const G=F.G;const ii=G.nx===360?((i%360)+360)%360:i;return a[j*G.nx+ii]};
+function contInt(L){if(L.prm==='mp')return 2;if(L.prm==='mt')return (L.lev==='sfc'||+L.lev>=500)?2:4;const l=+L.lev;return l>=700?30:l>=500?60:120}
+const grName=F=>F.G.nx===360?'g1':'g2';
+function surfOf(F,lev){if(lev==='sfc')return null;const S=field('sfc',grName(F));return S&&S.sp?S:null}   // to hide levels below the ground
+function modelLayer(c,L,ks,d,okU,okS){const F=gridFor(L.lev);if(!F)return;const G=F.G,S=surfOf(F,L.lev),lv=+L.lev;
+  if(L.prm==='mw'){const sp=(g('gldense').checked?28:40),stepN=Math.max(1,Math.ceil(sp/(G.d*view.s)));
+    let near=null;if(g('glgap').checked){const obs=new Set(),cell=sp;const add=(lon,lat)=>{for(const s of ks){const x=X(lon+s),y=Y(lat);obs.add(Math.floor(x/cell)+','+Math.floor(y/cell))}};
+      if(L.lev==='sfc'){for(const r of Object.values(d.sf||{}))if(r[SI.ws]!=null&&okS(r))add(r[1],r[0])}
+      else{for(const r of Object.values(d.ua||{})){const v=r[3][L.lev];if(v&&v[1]!=null&&okU(r))add(r[1],r[0])}
+        if(g('gsA').checked)for(const r of Object.values(d.ac||{}))if(String(r[2])===L.lev&&r[4]!=null)add(r[1],r[0])}
+      near=(x,y)=>{const a=Math.floor(x/cell),b=Math.floor(y/cell);for(let p=-1;p<=1;p++)for(let q=-1;q<=1;q++)if(obs.has((a+p)+','+(b+q)))return true;return false}}
+    const [i0,i1,j0,j1]=visRange(F);c.globalAlpha=.8;
+    for(let j=Math.ceil(j0/stepN)*stepN;j<=j1;j+=stepN)for(let i=Math.ceil(i0/stepN)*stepN;i<=i1;i+=stepN){
+      const u=at(F,F.u,i,j),v=at(F,F.v,i,j);if(u==null||isNaN(u))continue;if(S&&at(S,S.sp,i,j)<lv)continue;const lon=G.lon0+i*G.d,lat=G.lat0-j*G.d,x=X(lon),y=Y(lat);
+      if(x<-10||x>W+10||y<-10||y>H+10)continue;if(near&&near(x,y))continue;
+      const spd=Math.hypot(u,v)*KT,dir=(Math.atan2(-u,-v)*180/Math.PI+360)%360;barb(c,x,y,dir,spd,L.col,lat,22,1.05)}
+    c.globalAlpha=1;return}
+  if(L.prm==='ms'){streamlines(c,F,L,S);return}
+  const a=L.prm==='mz'?F.gh:L.prm==='mp'?F.msl:F.t;if(!a)return;contour(c,F,a,contInt(L),L,S)}
+function contour(c,F,a,iv,L,S){const G=F.G,[i0,i1,j0,j1]=visRange(F),lv=+L.lev;
+  const paths=new Map(),labs=[];const lab=(L.prm==='mz')?v=>String(Math.round(v/10)):v=>String(Math.round(v));
+  const segAdd=(lv,x1,y1,x2,y2)=>{let p=paths.get(lv);if(!p){p=new Path2D();paths.set(lv,p)}p.moveTo(x1,y1);p.lineTo(x2,y2)};
+  const lstep=Math.max(4,Math.round(170/(G.d*view.s)));
+  for(let j=j0;j<j1;j++)for(let i=i0;i<i1;i++){
+    const A=at(F,a,i,j),B=at(F,a,i+1,j),C=at(F,a,i+1,j+1),Dd=at(F,a,i,j+1);if(A==null||B==null||C==null||Dd==null)continue;
+    if(S&&(at(S,S.sp,i,j)<lv||at(S,S.sp,i+1,j)<lv||at(S,S.sp,i+1,j+1)<lv||at(S,S.sp,i,j+1)<lv))continue;
+    const mn=Math.min(A,B,C,Dd),mx=Math.max(A,B,C,Dd);const k0=Math.ceil(mn/iv),k1=Math.floor(mx/iv);if(k1<k0||isNaN(mn))continue;
+    const x0=X(G.lon0+i*G.d),x1=X(G.lon0+(i+1)*G.d),y0=Y(G.lat0-j*G.d),y1=Y(G.lat0-(j+1)*G.d);
+    if(x1<-5||x0>W+5||y1<-5||y0>H+5)continue;
+    for(let k=k0;k<=k1;k++){const v=k*iv,pts=[];
+      const e=(va,vb,xa,ya,xb,yb)=>{if((va<v)!==(vb<v)){const t=(v-va)/(vb-va);pts.push([xa+(xb-xa)*t,ya+(yb-ya)*t])}};
+      e(A,B,x0,y0,x1,y0);e(B,C,x1,y0,x1,y1);e(C,Dd,x1,y1,x0,y1);e(Dd,A,x0,y1,x0,y0);
+      if(pts.length>=2)segAdd(v,pts[0][0],pts[0][1],pts[1][0],pts[1][1]);if(pts.length===4)segAdd(v,pts[2][0],pts[2][1],pts[3][0],pts[3][1]);
+      if(pts.length>=2&&(((i%lstep)+lstep)%lstep)===0&&(j%lstep)===0)labs.push([(pts[0][0]+pts[1][0])/2,(pts[0][1]+pts[1][1])/2,lab(v)])}}
+  c.strokeStyle=L.col;c.setLineDash(L.prm==='mt'?[6,4]:[]);
+  for(const [v,p] of paths){c.lineWidth=(L.prm!=='mt'&&Math.round(v/iv)%2===0)?1.6:1.1;c.stroke(p)}c.setLineDash([]);
+  const placed=[];for(const [x,y,s] of labs){if(x<10||x>W-10||y<10||y>H-10)continue;if(placed.some(p=>Math.hypot(p[0]-x,p[1]-y)<110))continue;placed.push([x,y]);txt(c,s,x,y,L.col,'center',11,1)}}
+function streamlines(c,F,L,S){const lv=+L.lev;const sp=g('gldense').checked?40:58,cell=11,cw=Math.ceil(W/cell),occ=new Uint8Array(cw*Math.ceil(H/cell)+1);
+  const vel=(x,y)=>{const lon=LON(x),lat=LAT(y),u=samp(F,F.u,lon,lat),v=samp(F,F.v,lon,lat);if(isNaN(u)||isNaN(v))return null;if(S&&samp(S,S.sp,lon,lat)<lv)return null;
+    const cl=Math.max(.15,Math.cos(lat*Math.PI/180)),dx=u/cl,dy=-v,m=Math.hypot(dx,dy);return m<.3?null:[dx/m,dy/m]};
+  c.strokeStyle=L.col;c.fillStyle=L.col;c.lineWidth=1.2;
+  for(let sy=sp/2;sy<H;sy+=sp)for(let sx=sp/2;sx<W;sx+=sp){
+    const s0=Math.floor(sx/cell)+Math.floor(sy/cell)*cw;if(occ[s0])continue;
+    const line=[[sx,sy]],mine=new Set([s0]);
+    for(const dirn of[1,-1]){let x=sx,y=sy;for(let n=0;n<260;n++){const v=vel(x,y);if(!v)break;const h=2.6*dirn;
+      const v2=vel(x+v[0]*h/2,y+v[1]*h/2)||v;x+=v2[0]*h;y+=v2[1]*h;if(x<0||y<0||x>=W||y>=H)break;
+      const ci=Math.floor(x/cell)+Math.floor(y/cell)*cw;if(occ[ci]&&!mine.has(ci))break;mine.add(ci);if(dirn>0)line.push([x,y]);else line.unshift([x,y])}}
+    if(line.length<12)continue;mine.forEach(ci=>occ[ci]=1);
+    c.beginPath();c.moveTo(line[0][0],line[0][1]);for(const p of line)c.lineTo(p[0],p[1]);c.stroke();
+    let acc=0;for(let i=1;i<line.length;i++){acc+=Math.hypot(line[i][0]-line[i-1][0],line[i][1]-line[i-1][1]);
+      if(acc>=70){acc=0;const [x,y]=line[i],dx=x-line[i-1][0],dy=y-line[i-1][1],m=Math.hypot(dx,dy)||1;arrowHead(c,x,y,dx/m,dy/m,5)}}}}
+const SH={mi:{up:[[30,[158,202,225,.5]],[50,[107,174,214,.55]],[70,[66,146,198,.6]],[90,[123,50,148,.55]],[110,[197,27,125,.55]],[130,[140,10,60,.6]]],
+  sfc:[[15,[158,202,225,.5]],[20,[107,174,214,.55]],[25,[66,146,198,.6]],[30,[123,50,148,.55]],[40,[197,27,125,.6]]]},
+  mr:{up:[[70,[161,217,155,.5]],[90,[49,163,84,.5]]],sfc:[[70,[161,217,155,.5]],[90,[49,163,84,.5]]]}};
+const SHC={};
+function shade(c,L,ks){const F=gridFor(L.lev);if(!F)return;const G=F.G,S=surfOf(F,L.lev),lv=+L.lev,key=slot+L.lev+L.prm+G.nx+(S?'s':'');
+  let im=SHC[key];if(!im){const cvs=document.createElement('canvas');cvs.width=G.nx;cvs.height=G.ny;const x=cvs.getContext('2d'),id=x.createImageData(G.nx,G.ny);
+    const sc=SH[L.prm][L.lev==='sfc'?'sfc':'up'];
+    for(let p=0;p<G.nx*G.ny;p++){if(S&&S.sp[p]<lv)continue;const val=L.prm==='mi'?Math.hypot(F.u[p],F.v[p])*KT:F.r[p];let col=null;for(const [v,cc] of sc)if(val>=v)col=cc;
+      if(col){id.data[p*4]=col[0];id.data[p*4+1]=col[1];id.data[p*4+2]=col[2];id.data[p*4+3]=Math.round(col[3]*255)}}
+    x.putImageData(id,0,0);im=SHC[key]=cvs}
+  c.imageSmoothingEnabled=true;const w=G.nx*G.d*view.s,h=G.ny*G.d*view.s;
+  for(const s of (G.nx===360?ks:[0]))c.drawImage(im,X(G.lon0-G.d/2+s),Y(G.lat0+G.d/2),w,h)}
 
 // ---------------------------------------------------------------- station details (click)
 async function popup(hit){const P=g('glpop');
   if(!NAMES){try{NAMES=await getJSON(D+'names.json')}catch(e){NAMES={}}}
   const {k,r,t}=hit;let h='<button class="x" id="glpx">✕</button>';
   const nm=t==='ac'?'Aircraft '+k.split('@')[0]:(()=>{const id=k.replace(/^[MHY]/,''),n=(t==='sf'&&k[0]==='M'?(NAMES.icao||{})[id]:(NAMES.wmo||{})[id]);return `${id}${n&&n[2]?' '+n[2]:''}${n&&n[3]?' ('+n[3]+')':''}`})();
-  const lat=r[0],lon=r[1];h+=`<b>${nm}</b><br><span class="mut">${Math.abs(lat).toFixed(2)}°${lat<0?'S':'N'} ${Math.abs(lon).toFixed(2)}°${lon<0?'W':'E'} · ${slot.slice(9,11)} UTC ${slot.slice(6,8)}-${slot.slice(4,6)}-${slot.slice(0,4)}</span>`;
-  if(t==='sf'){const S={S:'SYNOP',M:'METAR',H:'ship',Y:'drifting buoy'}[r[2]]||'';h+=`<br><i>${S}</i><table>`;
-    [['Wind',r[SI.ws]!=null?(r[SI.wd]??'')+'° / '+r[SI.ws]+' kt':''],['Pressure (hPa)',r[SI.p]],['Temperature (°C)',r[SI.t]],['Dew point (°C)',r[SI.td]],['Max / min temp (°C)',(r[SI.tx]??'–')+' / '+(r[SI.tn]??'–')],
+  const lat=r[0],lon=r[1];h+=`<b>${nm}</b><br><span class="mut">${Math.abs(lat).toFixed(2)}°${lat<0?'S':'N'} ${Math.abs(lon).toFixed(2)}°${lon<0?'W':'E'} · ${hrTxt(slot)}</span>`;
+  if(t==='sf'){const S={S:'SYNOP',M:'METAR',H:'ship',Y:'drifting buoy'}[r[2]]||'';h+=`<br><i>${S}</i><table>`;const rh=rhOf(r[SI.t],r[SI.td]);
+    [['Wind',r[SI.ws]!=null?(r[SI.wd]??'')+'° / '+r[SI.ws]+' kt':''],['Pressure (hPa)',r[SI.p]],['Temperature (°C)',r[SI.t]],['Dew point (°C)',r[SI.td]],['Relative humidity (%)',rh==null?'':rh.toFixed(0)],['Max / min temp (°C)',(r[SI.tx]??'–')+' / '+(r[SI.tn]??'–')],
      ['24-h rain (mm)',r[SI.rr24]],['Visibility (km)',r[SI.vis]],['Cloud (okta)',r[SI.N]],['Weather',wwTxt(r[SI.ww])||(r[SI.ww]??'')],['24-h pressure change',r[SI.dp24]]]
      .forEach(([a,b])=>{if(b!==null&&b!==undefined&&b!==''&&b!=='– / –')h+=`<tr><th>${a}</th><td>${b}</td></tr>`});h+='</table>'}
   else if(t==='ac'){h+=`<table><tr><th>Level</th><td>${r[2]} hPa (${r[6]} hPa)</td></tr><tr><th>Wind</th><td>${r[3]??''}° / ${r[4]??''} kt</td></tr><tr><th>Temperature</th><td>${r[5]??''} °C</td></tr></table>`}
   else{const S={I:'IMD RS/RW (CLIMS)',T:'radiosonde TEMP (GTS)',B:'radiosonde BUFR (GTS)',P:'pilot balloon'}[r[2]]||'';
-    h+=`<br><i>${S}</i><table><tr><th>hPa</th><th>wind</th><th>T °C</th><th>Td °C</th><th>height m</th></tr>`;
+    h+=`<br><i>${S}</i><table><tr><th>hPa</th><th>wind</th><th>T °C</th><th>Td °C</th><th>RH %</th><th>height m</th></tr>`;
     const L=Object.keys(r[3]).map(Number).sort((a,b)=>b-a);
-    L.forEach(l=>{const v=r[3][l];h+=`<tr><td>${l}</td><td>${v[1]!=null?(v[0]??'')+'°/'+v[1]:''}</td><td>${v[3]??''}</td><td>${v[4]??''}</td><td>${v[2]??''}</td></tr>`});h+='</table>';
+    L.forEach(l=>{const v=r[3][l],rh=rhOf(v[3],v[4]);h+=`<tr><td>${l}</td><td>${v[1]!=null?(v[0]??'')+'°/'+v[1]:''}</td><td>${v[3]??''}</td><td>${v[4]??''}</td><td>${rh==null?'':rh.toFixed(0)}</td><td>${v[2]??''}</td></tr>`});h+='</table>';
     const pts=L.map(l=>[l,r[3][l]]).filter(([l,v])=>v[1]!=null&&v[0]!=null);
     if(pts.length>=2){const uv=pts.map(([l,v])=>{const a=v[0]*Math.PI/180;return[l,-v[1]*Math.sin(a),-v[1]*Math.cos(a),v[0]]});
       const m=Math.max(20,...uv.map(p=>Math.hypot(p[1],p[2])))*1.1,S=110,f=S/m;
@@ -1310,20 +1526,59 @@ async function popup(hit){const P=g('glpop');
   P.style.left=Math.min(Math.max(4,hit.x+12),vb.width-Math.min(430,vb.width*.92)-4)+'px';P.style.top=Math.max(4,Math.min(hit.y-20,vb.height*.3))+'px';
   g('glpx').onclick=()=>{P.hidden=true}}
 
-// ---------------------------------------------------------------- annotation (stored in lon/lat, per time)
-const skey=()=>'gldraw:'+slot;
-function loadStrokes(){try{strokes=JSON.parse(LS.get(skey())||'[]')}catch(e){strokes=[]}}
-function saveStrokes(){LS.set(skey(),JSON.stringify(strokes))}
-function drawStrokes(c){for(const s of strokes.concat(cur?[cur]:[])){c.strokeStyle=s.c;c.fillStyle=s.c;c.lineWidth=s.w;c.lineCap='round';c.lineJoin='round';c.setLineDash(s.d?[8,6]:[]);
-  if(s.k==='txt'){c.setLineDash([]);txt(c,s.s,X(s.p[0]),Y(s.p[1]),s.c,'center',Math.round(12+s.w*3),1);continue}
-  c.beginPath();s.p.forEach(([lo,la],i)=>i?c.lineTo(X(lo),Y(la)):c.moveTo(X(lo),Y(la)));c.stroke();c.setLineDash([]);
-  if(s.k==='arr'&&s.p.length>1){const [a,b]=[s.p[0],s.p[s.p.length-1]],x1=X(a[0]),y1=Y(a[1]),x2=X(b[0]),y2=Y(b[1]),t=Math.atan2(y2-y1,x2-x1),L=8+s.w*2;
-    c.beginPath();c.moveTo(x2,y2);c.lineTo(x2-L*Math.cos(t-.45),y2-L*Math.sin(t-.45));c.lineTo(x2-L*Math.cos(t+.45),y2-L*Math.sin(t+.45));c.closePath();c.fill()}}}
-function nearStroke(x,y){let best=-1,bd=12;strokes.forEach((s,i)=>{const P=s.p.map(([lo,la])=>[X(lo),Y(la)]);
-  if(s.k==='txt'){const d=Math.hypot(P[0][0]-x,P[0][1]-y);if(d<bd+10){bd=d;best=i}return}
+// ---------------------------------------------------------------- analysis drawing (stored in lon/lat, per hour and level)
+const COLS=['#111111','#d32f2f','#1565c0','#8b4513','#2e7d32','#7b1fa2','#ef6c00'];
+const DEF={stream:'#111111',trough:'#8b4513',ridge:'#1565c0',jet:'#7b1fa2',shear:'#ef6c00',iso:'#2e7d32',pen:'#111111',arr:'#111111',text:'#111111',C:'#d32f2f',A:'#1565c0',L:'#d32f2f',H:'#1565c0'};
+const HELP={pan:'View: drag to move, wheel or pinch to zoom, click a station for its details.',
+  stream:'Streamline: press and drag along the flow. Arrows point in the direction you drag.',trough:'Trough: drag along the trough axis.',ridge:'Ridge: drag along the ridge axis.',
+  jet:'Jet axis: drag along the jet core in the flow direction; then type the core speed (or leave empty).',shear:'Shear line / wind discontinuity: drag along it.',
+  iso:'Isoline: drag the line, then type its value (e.g. 1008, 588, 40 kt).',pen:'Pen: free drawing.',arr:'Arrow: drag from start to end.',text:'Text: click on the map, then type.',
+  C:'Click to place a cyclonic circulation (C).',A:'Click to place an anticyclone (A).',L:'Click to place a Low (L).',H:'Click to place a High (H).',erase:'Eraser: click any line, symbol or text you drew to remove it.'};
+let tool='pan',col='#111111',objs=[],undo=[],redo=[],hidden=false,cur=null,dlev='850',okey=null,prevKey=null;
+const akey=(s,l)=>'glann:'+(s||slot)+':'+(l||dlev);
+const loadK=k=>{try{return JSON.parse(LS.get(k)||'[]')}catch(e){return []}};
+function loadObjs(){if(!slot)return;const k=akey();if(k!==okey){if(okey&&loadK(okey).length)prevKey=okey;okey=k;objs=loadK(k);undo=[];redo=[]}tb()}
+function store(){objs.length?LS.set(akey(),JSON.stringify(objs)):LS.del(akey())}
+function change(fn){undo.push(JSON.stringify(objs));if(undo.length>100)undo.shift();redo=[];fn();store();tb();draw()}
+function tb(){g('gtundo').disabled=!undo.length;g('gtredo').disabled=!redo.length;g('gtclear').disabled=!objs.length;g('gthide').textContent=hidden?'👁 Show':'👁 Hide'}
+function setDlev(l){dlev=l;g('gtlev').value=l;LS.set('gldlev',l);loadObjs();setTool(tool);draw()}
+const SP=p=>p.map(([lo,la])=>[X(lo),Y(la)]);
+function smoothPath(c,p){c.beginPath();c.moveTo(p[0][0],p[0][1]);if(p.length===2){c.lineTo(p[1][0],p[1][1]);return}
+  for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],q=p[i+1],e=p[i+2]||q;c.bezierCurveTo(b[0]+(q[0]-a[0])/6,b[1]+(q[1]-a[1])/6,q[0]-(e[0]-b[0])/6,q[1]-(e[1]-b[1])/6,q[0],q[1])}}
+function resample(p,step){const o=[];let acc=0;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(!L)continue;
+  while(acc<=L){const t=acc/L;o.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,(b[0]-a[0])/L,(b[1]-a[1])/L]);acc+=step}acc-=L}return o}
+const plen=p=>p.reduce((s,q,i)=>i?s+Math.hypot(q[0]-p[i-1][0],q[1]-p[i-1][1]):0,0);
+function arrowHead(c,x,y,ux,uy,s){const px=-uy,py=ux;c.beginPath();c.moveTo(x+ux*s,y+uy*s);c.lineTo(x-ux*s*.6+px*s*.6,y-uy*s*.6+py*s*.6);c.lineTo(x-ux*s*.6-px*s*.6,y-uy*s*.6-py*s*.6);c.closePath();c.fill()}
+function endArrow(c,p,s){const e=p[p.length-1],f=p[Math.max(0,p.length-3)],u=Math.hypot(e[0]-f[0],e[1]-f[1])||1;arrowHead(c,e[0],e[1],(e[0]-f[0])/u,(e[1]-f[1])/u,s)}
+function drawObj(c,o){const p=SP(o.p||[]),w=o.w||2.4,cl=o.c;c.strokeStyle=cl;c.fillStyle=cl;c.lineWidth=w;c.lineCap='round';c.lineJoin='round';c.setLineDash([]);
+  if(['stream','trough','jet','shear','iso','pen'].includes(o.t)&&p.length>1){
+    if(o.t==='trough')c.setLineDash([w*5,w*3]);if(o.t==='shear')c.setLineDash([w*5,w*2.5,w*.8,w*2.5]);
+    if(o.t==='jet'){smoothPath(c,p);c.globalAlpha=.25;c.lineWidth=w*4;c.stroke();c.globalAlpha=1;c.lineWidth=w*1.6}
+    smoothPath(c,p);c.stroke();c.setLineDash([]);
+    if(o.t==='stream'){const L=plen(p);resample(p,Math.max(110,L/3)).slice(1).forEach(q=>arrowHead(c,q[0],q[1],q[2],q[3],5+w*1.6));endArrow(c,p,5+w*1.6)}
+    if(o.t==='jet'){endArrow(c,p,8+w*2.4);if(o.txt){const m=resample(p,Math.max(1,plen(p)/2))[1]||p[0];txt(c,o.txt,m[0],m[1]-14-w*2,cl,'center',13+w*1.5,1)}}
+    if(o.t==='iso'&&o.txt){const m=resample(p,Math.max(1,plen(p)/2))[1]||p[0];txt(c,o.txt,m[0],m[1],cl,'center',13+w*1.5,1)}}
+  if(o.t==='arr'&&p.length>1){c.beginPath();c.moveTo(p[0][0],p[0][1]);const e=p[p.length-1];c.lineTo(e[0],e[1]);c.stroke();
+    const u=Math.hypot(e[0]-p[0][0],e[1]-p[0][1])||1;arrowHead(c,e[0],e[1],(e[0]-p[0][0])/u,(e[1]-p[0][1])/u,6+w*2)}
+  if(o.t==='ridge'&&p.length>1){const r=resample(p,7+w*2);c.beginPath();r.forEach((q,k)=>{const a=(k%2?1:-1)*(4+w*1.4);const x=q[0]-q[3]*a,y=q[1]+q[2]*a;k?c.lineTo(x,y):c.moveTo(x,y)});c.stroke()}
+  if(o.t==='text')txt(c,o.txt||'',p[0][0],p[0][1],cl,'center',13+w*2.5,1);
+  if('CALH'.includes(o.t)&&o.t.length===1){const [x,y]=p[0],R=11+w*2.5;
+    if(o.t==='C'){c.beginPath();c.arc(x,y,R,0,7);c.fillStyle='rgba(255,255,255,.7)';c.fill();c.lineWidth=w*.8;c.stroke()}
+    txt(c,o.t,x,y,cl,'center',Math.round(R*1.5),1)}}
+function drawObjs(c){if(hidden)return;for(const o of objs)drawObj(c,o);if(cur)drawObj(c,cur)}
+function hitObj(x,y){let best=-1,bd=12;objs.forEach((o,i)=>{const P=SP(o.p);
+  if(P.length===1){const d=Math.hypot(P[0][0]-x,P[0][1]-y);if(d<bd+12){bd=d;best=i}return}
   for(let j=1;j<P.length;j++){const [ax,ay]=P[j-1],[bx,by]=P[j],dx=bx-ax,dy=by-ay,l=dx*dx+dy*dy||1,t=Math.max(0,Math.min(1,((x-ax)*dx+(y-ay)*dy)/l)),d=Math.hypot(ax+t*dx-x,ay+t*dy-y);if(d<bd){bd=d;best=i}}});return best}
-function setTool(t){tool=t;['pan','pen','line','arr','txt','era'].forEach(k=>g('gt'+k).setAttribute('aria-pressed',k===t));
-  g('glview').className=t==='pan'?'':t==='era'?'erase':'draw'}
+function setTool(t){tool=t;if(DEF[t])setCol(DEF[t]);[...g('gltoolbtns').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));
+  g('glview').className=t==='pan'?'':t==='erase'?'erase':'draw';g('glhelp').textContent=HELP[t]+(t!=='pan'&&slot?`  ·  Drawing for ${LNAME(dlev)}, ${hrTxt(slot)}; kept in this browser.`:'')}
+function setCol(c){col=c;[...g('gtcols').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===c))}
+function simplify(p,d){const o=[p[0]];for(const q of p){const l=o[o.length-1];if(Math.hypot(q[0]-l[0],q[1]-l[1])>=d)o.push(q)}const e=p[p.length-1],l=o[o.length-1];if(o.length>1&&(e[0]!==l[0]||e[1]!==l[1]))o.push(e);return o}
+function finish(){if(!cur)return;const o=cur;cur=null;const P=simplify(SP(o.p),o.t==='pen'?3:8);
+  if(P.length<2||plen(P)<12){draw();return}
+  o.p=P.map(([x,y])=>[+LON(x).toFixed(3),+LAT(y).toFixed(3)]);if(o.t==='arr')o.p=[o.p[0],o.p[o.p.length-1]];
+  if(o.t==='iso'){const v=prompt('Value of this isoline (e.g. 1008, 588, 40 kt), or leave empty:','');if(v)o.txt=v}
+  if(o.t==='jet'){const v=prompt('Jet core speed (e.g. 120 kt), or leave empty:','');if(v)o.txt=v}
+  change(()=>objs.push(o))}
 
 // ---------------------------------------------------------------- pointer: pan, pinch, wheel, draw
 const ptr=new Map();let drag=null,pinch=null,moved=false;
@@ -1331,42 +1586,69 @@ function pos(e){const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.cli
 function zoomAt(f,x,y){const lo=LON(x),la=LAT(y);view.s*=f;clamp();view.cx+=lo-LON(x);view.cy+=la-LAT(y);clamp();draw()}
 function bind(){
   cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);const [x,y]=pos(e);ptr.set(e.pointerId,[x,y]);moved=false;
-    if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};cur=null;drag=null;return}
-    if(tool==='pan'){drag={x,y,cx:view.cx,cy:view.cy};g('glview').classList.add('pan')}
-    else if(tool==='era'){const i=nearStroke(x,y);if(i>=0){strokes.splice(i,1);saveStrokes();draw()}}
-    else if(tool==='txt'){const s=prompt('Text to place (e.g. H, L, W, C, a note):');if(s){strokes.push({k:'txt',s,p:[[LON(x),LAT(y)]],c:col,w:+g('gtw').value});saveStrokes();draw()}}
-    else cur={k:tool,p:[[LON(x),LAT(y)]],c:col,w:+g('gtw').value,d:g('gtdash').checked}});
+    if(ptr.size===2){const [a,b]=[...ptr.values()];pinch={d:Math.hypot(a[0]-b[0],a[1]-b[1]),s:view.s,m:[(a[0]+b[0])/2,(a[1]+b[1])/2]};cur=null;drag=null;draw();return}
+    if(tool==='pan'){drag={x,y,cx:view.cx,cy:view.cy};g('glview').classList.add('pan');return}
+    if(hidden){hidden=false;tb()}
+    const w=+g('gtw').value,q=[LON(x),LAT(y)];
+    if(tool==='erase'){const i=hitObj(x,y);if(i>=0)change(()=>objs.splice(i,1));return}
+    if(tool==='text'){const t=prompt('Text to put on the map:','');if(t)change(()=>objs.push({t:'text',c:col,w,p:[q],txt:t}));return}
+    if('CALH'.includes(tool)&&tool.length===1){change(()=>objs.push({t:tool,c:col,w,p:[q]}));return}
+    cur={t:tool,c:col,w,p:[q]}});
   cv.addEventListener('pointermove',e=>{const [x,y]=pos(e);const la=LAT(y),lo=((LON(x)+540)%360)-180;
     g('glll').textContent=Math.abs(la)<=90?`${Math.abs(la).toFixed(2)}°${la<0?'S':'N'}  ${Math.abs(lo).toFixed(2)}°${lo<0?'W':'E'}`:'';
     if(!ptr.has(e.pointerId))return;ptr.set(e.pointerId,[x,y]);
-    if(pinch&&ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);const f=pinch.s*d/pinch.d/view.s;zoomAt(f,pinch.m[0],pinch.m[1]);return}
+    if(pinch&&ptr.size===2){const [a,b]=[...ptr.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);zoomAt(pinch.s*d/pinch.d/view.s,pinch.m[0],pinch.m[1]);return}
     if(drag){if(Math.abs(x-drag.x)+Math.abs(y-drag.y)>3)moved=true;view.cx=drag.cx-(x-drag.x)/view.s;view.cy=drag.cy+(y-drag.y)/view.s;clamp();draw()}
-    else if(cur){const p=[LON(x),LAT(y)];if(cur.k==='pen')cur.p.push(p);else cur.p[1]=p;draw()}});
+    else if(cur){const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];for(const v of evs){const [px,py]=pos(v);cur.p.push([LON(px),LAT(py)])}draw()}});
   const up=e=>{const [x,y]=pos(e);ptr.delete(e.pointerId);if(ptr.size<2)pinch=null;g('glview').classList.remove('pan');
     if(drag&&!moved&&tool==='pan'){let best=null,bd=14;for(const h of drawn){const d=Math.hypot(h.x-x,h.y-y);if(d<bd){bd=d;best=h}}if(best)popup(best);else g('glpop').hidden=true}
-    drag=null;if(cur){if(cur.p.length>1){strokes.push(cur);saveStrokes()}cur=null;draw()}};
+    drag=null;if(cur)finish()};
   cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
   cv.addEventListener('pointerleave',()=>{g('glll').textContent=''});
-  cv.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=pos(e);zoomAt(Math.exp(-e.deltaY*0.0015),x,y)},{passive:false})}
+  cv.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=pos(e);zoomAt(Math.exp(-e.deltaY*0.0015),x,y)},{passive:false});
+  document.addEventListener('keydown',e=>{if(g('glob').hidden||!(e.ctrlKey||e.metaKey))return;const k=e.key.toLowerCase();
+    if(k==='z'){e.preventDefault();g('gtundo').click()}else if(k==='y'){e.preventDefault();g('gtredo').click()}})}
 
-// ---------------------------------------------------------------- save picture
-function savePic(){const w=Math.max(1200,Math.round(W)),sc=w/W,h=Math.round(H*sc),cap=46+18*Math.ceil(layers.length/3);
+// ---------------------------------------------------------------- save picture, export / import, copy
+function savePic(){const w=Math.max(1200,Math.round(W)),sc=w/W,h=Math.round(H*sc),on=layers.filter(L=>L.on!==false),cap=64+18*Math.ceil(on.length/3);
   const c2=document.createElement('canvas');c2.width=w;c2.height=h+cap;const c=c2.getContext('2d');
   const keep={...view},oW=W,oH=H;W=w;H=h;view.s*=sc;c.save();render(c,w,h,false);c.restore();W=oW;H=oH;Object.assign(view,keep);
-  c.fillStyle='#fff';c.fillRect(0,h,w,cap);c.fillStyle='#14202b';c.font='600 16px system-ui,sans-serif';c.textBaseline='top';
-  c.fillText(`Observations ${slot.slice(6,8)}-${slot.slice(4,6)}-${slot.slice(0,4)} ${slot.slice(9,11)} UTC — WMO GTS (NOAA gateway) and IMD RS/RW`,10,h+8);
-  c.font='13px system-ui,sans-serif';layers.filter(L=>L.on!==false).forEach((L,i)=>{const x=10+(i%3)*Math.floor((w-20)/3),y=h+30+18*Math.floor(i/3);
-    c.fillStyle=L.col;c.fillRect(x,y+5,16,4);c.fillStyle='#14202b';c.fillText(`${LNAME(L.lev)} ${((L.lev==='sfc'?SPRM:UPRM).find(p=>p[0]===L.prm)||['',''])[1]}`,x+22,y)});
-  c2.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`global_${slot}Z.png`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')}
+  c.fillStyle='#fff';c.fillRect(0,h,w,cap);c.fillStyle='#14202b';c.font='600 16px system-ui,sans-serif';c.textBaseline='top';c.textAlign='left';
+  c.fillText(`Synoptic Chart Analysis — ${hrTxt(slot)}${objs.length&&!hidden?' — analysis of '+LNAME(dlev):''}`,10,h+8);
+  c.font='12px system-ui,sans-serif';c.fillStyle='#445566';const m=(DATA[slot]||{}).meta;
+  c.fillText('Observations: WMO GTS (NOAA gateway), IMD RS/RW (CLIMS)'+(on.some(isM)&&m?' · Model: '+m.src+', '+m.run+' run':'')+' · RWFC New Delhi, IMD',10,h+28);
+  c.font='13px system-ui,sans-serif';on.forEach((L,i)=>{const x=10+(i%3)*Math.floor((w-20)/3),y=h+46+18*Math.floor(i/3);
+    c.fillStyle=L.col;c.fillRect(x,y+5,16,4);c.fillStyle='#14202b';c.fillText(`${LNAME(L.lev)} ${PNAME(L)}`,x+22,y)});
+  c2.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`synoptic_${dlev==='sfc'?'surface':dlev+'hPa'}_${slot}UTC${objs.length?'_analysed':''}.png`;
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},'image/png')}
+function exportAll(){const items={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('glann:'))items[k]=JSON.parse(localStorage.getItem(k))}}catch(e){}
+  if(!Object.keys(items).length){alert('There are no drawings to export.');return}
+  const b=new Blob([JSON.stringify({format:'synoptic-chart-analysis',version:1,items})],{type:'application/json'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='synoptic_chart_drawings_'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
+function importFile(f){const rd=new FileReader();rd.onload=()=>{try{const d=JSON.parse(rd.result);if(d.format!=='synoptic-chart-analysis')throw 0;
+  let n=0;for(const [k,v] of Object.entries(d.items||{}))if(k.startsWith('glann:')&&Array.isArray(v)){LS.set(k,JSON.stringify(v));n++}
+  okey=null;loadObjs();draw();alert(n+' drawings loaded.')}catch(e){alert('This file is not a drawing file of this page.')}};rd.readAsText(f)}
+const desc=k=>{const q=k.split(':');return LNAME(q[2])+', '+hrTxt(q[1])};
+function copyFrom(){const ks=Object.keys(IDX.slots||{}).sort(),i=ks.indexOf(slot),opts=[];
+  if(prevKey&&prevKey!==akey()&&loadK(prevKey).length)opts.push([prevKey,'the drawing you looked at before ('+desc(prevKey)+')']);
+  for(let j=i-1;j>=0&&j>=i-16;j--){const k=akey(ks[j],dlev);if(loadK(k).length){if(k!==prevKey)opts.push([k,'the same level at an earlier hour ('+desc(k)+')']);break}}
+  LEV.forEach(l=>{const k=akey(slot,l);if(l!==dlev&&k!==prevKey&&loadK(k).length)opts.push([k,'another level at this hour ('+desc(k)+')'])});
+  if(!opts.length){alert('Nothing to copy: no drawing found at earlier hours of this level or at other levels of this hour.');return}
+  const a=prompt('Copy onto this drawing:\n'+opts.map((o,j)=>(j+1)+' = '+o[1]).join('\n')+'\nType the number:','1');const o=opts[(+a||0)-1];
+  if(o)change(()=>objs=objs.concat(loadK(o[0])))}
 
 // ---------------------------------------------------------------- start
 let ready=false;
 function init(){if(ready)return;ready=true;cv=g('glcv');cx=cv.getContext('2d');size();
-  try{layers=JSON.parse(LS.get('gllayers')||'null')}catch(e){layers=null}
-  if(!Array.isArray(layers)||!layers.length)layers=[{lev:'850',prm:'wind',col:RAMP['850'],on:true},{lev:'200',prm:'wind',col:RAMP['200'],on:true}];
+  try{layers=JSON.parse(LS.get('gllayers2')||'null')}catch(e){layers=null}
+  LEV.forEach(l=>g('gtlev').add(new Option(LNAME(l),l)));
+  if(!Array.isArray(layers)||!layers.length){layers=[{lev:'850',prm:'mw',col:MCOL.mw,on:true},{lev:'850',prm:'wind',col:'#d62728',on:true}]}
+  dlev=LS.get('gldlev')||layers[layers.length-1].lev;g('gtlev').value=dlev;
   rowsUI();fit(LS.get('glreg')||'india');g('glreg').value=LS.get('glreg')||'india';bind();
-  COLS.forEach((c,i)=>{const b=document.createElement('button');b.className='glsw';b.style.background=c;b.title=c;b.setAttribute('aria-pressed',i===0);
-    b.onclick=()=>{col=c;[...g('gtcols').children].forEach(x=>x.setAttribute('aria-pressed',x===b))};g('gtcols').appendChild(b)});
+  g('gtcols').innerHTML=COLS.map(c=>'<button class="glsw" data-c="'+c+'" style="background:'+c+'" title="Colour"></button>').join('');
+  g('gtcols').onclick=e=>{const b=e.target.closest('button');if(b)setCol(b.dataset.c)};
+  g('gltoolbtns').onclick=e=>{const b=e.target.closest('button');if(b)setTool(b.dataset.t)};
+  g('gtlev').onchange=e=>setDlev(e.target.value);
   g('glslot').onchange=e=>{slot=e.target.value;g('glpop').hidden=true;loadSlot()};
   const step=d=>{const s=g('glslot');const i=s.selectedIndex+d;if(i>=0&&i<s.options.length){s.selectedIndex=i;slot=s.value;loadSlot()}};
   g('glprev').onclick=()=>step(1);g('glnext').onclick=()=>step(-1);
@@ -1375,15 +1657,21 @@ function init(){if(ready)return;ready=true;cv=g('glcv');cx=cv.getContext('2d');s
   g('glpre').onchange=e=>{preset(e.target.value);e.target.value=''};
   g('gladd').onclick=()=>{const used=new Set(layers.map(L=>L.lev));const lv=LEV.slice(1).find(l=>!used.has(l))||'500';layers.push({lev:lv,prm:'wind',col:RAMP[lv],on:true});rowsUI();save();draw()};
   g('glclr').onclick=()=>{layers=[];rowsUI();save();draw()};
-  ['I','T','P','A','S','M','H'].forEach(s=>g('gs'+s).onchange=draw);g('gldense').onchange=draw;
-  ['pan','pen','line','arr','txt','era'].forEach(t=>g('gt'+t).onclick=()=>setTool(t));
-  g('gtundo').onclick=()=>{strokes.pop();saveStrokes();draw()};g('gtclear').onclick=()=>{if(strokes.length&&confirm('Clear the drawing on this chart?')){strokes=[];saveStrokes();draw()}};
-  g('gtsave').onclick=savePic;
+  ['I','T','P','A','S','M','H'].forEach(s=>g('gs'+s).onchange=draw);g('gldense').onchange=draw;g('glgap').onchange=draw;
+  g('gtundo').onclick=()=>{if(!undo.length)return;redo.push(JSON.stringify(objs));objs=JSON.parse(undo.pop());store();tb();draw()};
+  g('gtredo').onclick=()=>{if(!redo.length)return;undo.push(JSON.stringify(objs));objs=JSON.parse(redo.pop());store();tb();draw()};
+  g('gtclear').onclick=()=>{if(objs.length&&confirm('Remove the whole drawing of '+LNAME(dlev)+', '+hrTxt(slot)+'?'))change(()=>objs=[])};
+  g('gthide').onclick=()=>{hidden=!hidden;tb();draw()};g('gtcopy').onclick=copyFrom;
+  g('gtsave').onclick=savePic;g('gtexp').onclick=exportAll;g('gtimp').onclick=()=>g('gtfile').click();
+  g('gtfile').onchange=e=>{if(e.target.files[0])importFile(e.target.files[0]);e.target.value=''};
   g('gtfull').onclick=()=>{const b=g('glbox');if(document.fullscreenElement)document.exitFullscreen();else if(b.requestFullscreen)b.requestFullscreen()};
+  setTool('pan');setCol('#111111');tb();
   new ResizeObserver(()=>{if(!g('glob').hidden){size();draw()}}).observe(g('glview'));
   loadIndex()}
 window.GLOB_DRAWN=()=>drawn.map(h=>[h.x,h.y,h.k,h.t]);
-window.GLOB_SHOW=function(){g('glob').hidden=false;if(!ready)requestAnimationFrame(init);else{size();draw()}};
+window.GLOB_SHOW=function(lev){g('glob').hidden=false;window.GLOB_LEV=null;
+  const go=()=>{if(!lev||!LEV.includes(lev))return;if(['925','850','700','500','200','sfc'].includes(lev))preset(lev==='sfc'?'gsfc':'g'+lev);else setDlev(lev)};
+  if(!ready)requestAnimationFrame(()=>{init();go()});else{size();go();draw()}};
 })();
 </script>
 """
