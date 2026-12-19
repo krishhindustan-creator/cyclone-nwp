@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Technical notes on the products</title>
+<style>
+  :root{--bg:#f4f6f8;--panel:#fff;--ink:#14202b;--mute:#586573;--line:#d3dae1;--accent:#0b5cad;--soft:#eef3f8}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1050px;margin:0 auto;padding:16px}
+  h1{font-size:1.35rem;margin:0 0 4px}
+  h2{font-size:1.15rem;margin:0 0 8px;color:var(--accent)}
+  h3{font-size:1rem;margin:16px 0 6px}
+  p{margin:6px 0}
+  .lead{color:var(--mute);margin:0 0 14px}
+  section{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin:14px 0;scroll-margin-top:10px}
+  nav.toc{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+  nav.toc ol{margin:4px 0;padding-left:22px;columns:2;column-gap:28px}
+  nav.toc li{break-inside:avoid;margin:2px 0}
+  a{color:var(--accent)}
+  .tbl{overflow-x:auto;margin:8px 0}
+  table{border-collapse:collapse;width:100%;font-size:.88rem;min-width:560px}
+  th,td{border:1px solid var(--line);padding:5px 8px;text-align:left;vertical-align:top}
+  th{background:#14202b;color:#fff;font-weight:600}
+  tr:nth-child(even) td{background:#fafbfc}
+  ul{margin:6px 0;padding-left:20px}
+  li{margin:2px 0}
+  .note{background:var(--soft);border-radius:6px;padding:8px 10px;font-size:.88rem;color:var(--mute);margin:8px 0}
+  code{background:var(--soft);padding:1px 4px;border-radius:3px;font-size:.86em}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:2px;vertical-align:-1px;margin-right:4px;border:1px solid #0002}
+  .top{font-size:.82rem;float:right}
+  footer{color:var(--mute);font-size:.82rem;margin:18px 0 30px}
+  @media (max-width:700px){ .wrap{padding:10px} nav.toc ol{columns:1} section{padding:12px} h1{font-size:1.15rem} }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1 id="top">Technical notes on the products</h1>
+<p class="lead">How each product on this site is made: data sources, model grids, runs used, methods, update times and archives.
+Prepared by Krishna Mishra, Scientist D, RWFC New Delhi, India Meteorological Department. These are guidance products, not official IMD forecasts.</p>
+
+<nav class="toc" aria-label="Contents"><b>Contents</b>
+<ol>
+  <li><a href="#overview">The pages and tabs</a></li>
+  <li><a href="#conventions">Times, runs and categories</a></li>
+  <li><a href="#tphi">T-phi grams, 7-day station indices</a>, <a href="#wind">India data</a>, <a href="#global">Synoptic Chart Analysis</a>: <a href="#global-src">sources</a>, <a href="#global-model">ECMWF analysis</a>, <a href="#global-run">collection</a>, <a href="#global-dec">decoding</a>, <a href="#global-files">files</a>, <a href="#global-plot">plotting</a>, <a href="#global-use">use</a>, <a href="#global-india">India and limits</a>, <a href="#global-code">code</a></li>
+  <li><a href="#mme">IMD MME: cyclone tracks of 7 models</a></li>
+  <li><a href="#ens">ECMWF ensemble cyclone tracks</a> (both with an Arabian Sea / Bay of Bengal selector)</li>
+  <li><a href="#adeck">A-Deck: JTWC model tracks</a></li>
+  <li><a href="#district">MME District Rainfall Forecast</a></li>
+  <li><a href="#ensdist">Ensemble District R/F Probability</a></li>
+  <li><a href="#subdiv">Subdivisional Forecast: rainfall, Tmax, Tmin</a></li>
+  <li><a href="#verif">Verification</a></li>
+  <li><a href="#schedule">Update times and archives</a></li>
+  <li><a href="#sources">Data sources and acknowledgements</a></li>
+</ol></nav>
+
+<!-- ======================================================= -->
+<section id="overview"><h2>1. The pages and tabs</h2>
+<div class="tbl"><table>
+<tr><th>Tab</th><th>What it gives</th><th>Link</th></tr>
+<tr><td>T-phi grams</td><td>T-phi gram and 39 thermodynamic indices for every IMD RS/RW station that reported</td><td><a href="https://krishhindustan-creator.github.io/rsrw-tphigrams" target="_top">rsrw-tphigrams</a></td></tr>
+<tr><td>Station Indices (7 days)</td><td>The 39 thermodynamic indices of any RS/RW station as 7-day time series (00 and 12 UTC as two lines); pick the station from a list</td><td><a href="https://krishhindustan-creator.github.io/rsrw-tphigrams/#delhi" target="_top">rsrw-tphigrams#delhi</a></td></tr>
+<tr><td>Synoptic Chart Analysis</td><td>Live, zoomable world map from the surface to 100 hPa: observations (radiosonde, pilot balloon, aircraft, SYNOP, ship, buoy and METAR from the WMO GTS; IMD RS/RW from CLIMS; India SYNOP and METAR lists) with ECMWF analysis fields to fill the gaps (winds only where there is no observation, streamlines, heights, isobars, isotherms, isotachs, humidity); any number of layers one over another (e.g. winds of 925 to 100 hPa together for veering and backing); station details with hodograph; analysis tools (streamline, trough, ridge, jet axis, shear line, isoline, C / A / L / H, text) and Save PNG. Replaces the former Upper-air Winds and METAR tabs</td><td><a href="https://krishhindustan-creator.github.io/rsrw-tphigrams/#glob" target="_top">rsrw-tphigrams#glob</a></td></tr>
+<tr><td>ECMWF ENS</td><td>Cyclone tracks of the 51-member ECMWF ensemble: spaghetti, strike probability, MSW and MSLP plumes, landfall summary, run comparison. Basin selector: Arabian Sea or Bay of Bengal</td><td><a href="index.html#ens" target="_top">#ens</a></td></tr>
+<tr><td>IMD MME</td><td>Cyclone track, MSW and MSLP of seven models and their mean (MME), MME table and landfall table. Basin selector: Arabian Sea or Bay of Bengal</td><td><a href="index.html#mme" target="_top">#mme</a></td></tr>
+<tr><td>A-Deck</td><td>Model tracks collected by JTWC for a numbered system</td><td><a href="index.html#adeck" target="_top">#adeck</a></td></tr>
+<tr><td>MME District Rainfall Forecast</td><td>24-h rainfall for 742 districts, Day 1–10, from ten models: each model, MME mean and median, share of models per IMD category</td><td><a href="index.html#district" target="_top">#district</a></td></tr>
+<tr><td>Ensemble District R/F Probability</td><td>Chance of each IMD rainfall category per district from 102 ensemble members (ECMWF ENS, GEFS, GEPS)</td><td><a href="index.html#ensdist" target="_top">#ensdist</a></td></tr>
+<tr><td>Subdivisional Forecast</td><td>For the 36 IMD subdivisions: 24-h rainfall (Day 1–10, ten models), maximum and minimum temperature (seven models), each model and the MME, as a map and a table</td><td><a href="index.html#subdiv" target="_top">#subdiv</a></td></tr>
+<tr><td>Verification</td><td>Yesterday's district forecasts against IMD gridded rainfall: hit/miss maps and POD, FAR, CSI, bias</td><td><a href="index.html#verif" target="_top">#verif</a></td></tr>
+</table></div>
+<p>All pages are produced automatically on a free cloud computer (GitHub Actions) and published on GitHub Pages. No office computer is involved; nothing needs to be installed to view them, on phone or desktop.</p>
+</section>
+
+<!-- ======================================================= -->
+<section id="conventions"><h2>2. Times, runs and categories</h2>
+<ul>
+  <li><b>IC</b> (initial condition) is the model run time, e.g. 00 UTC 03 Nov. IST = UTC + 5:30.</li>
+  <li><b>Runs used:</b> the district rainfall products use only the <b>00 and 12 UTC</b> runs of every model, so all models refer to the same 24-hour windows. The cyclone MME uses each model's latest available run.</li>
+  <li><b>Day n</b> on the forecast tabs is the n-th 24 hours after the IC: 00 to 00 UTC (05:30 to 05:30 IST) for a 00 UTC run, 12 to 12 UTC (17:30 to 17:30 IST) for a 12 UTC run.</li>
+  <li><b>Verification day</b> follows IMD's rainfall day: 03 UTC to 03 UTC (08:30 to 08:30 IST).</li>
+  <li><b>Late runs:</b> a model or member whose new run is not yet published is shown from its previous run and labelled with that run, e.g. NCUM-R (28/12Z) or ECMWF IFS (12Z).</li>
+</ul>
+<h3>IMD 24-hour rainfall categories (district maps)</h3>
+<div class="tbl"><table>
+<tr><th>Category</th><th>mm in 24 h</th><th>Category</th><th>mm in 24 h</th></tr>
+<tr><td><span class="sw" style="background:#eef1f4"></span>No rain</td><td>0</td><td><span class="sw" style="background:#3db1d9"></span>Moderate</td><td>15.6 – 64.4</td></tr>
+<tr><td><span class="sw" style="background:#d6efe3"></span>Very light</td><td>0.1 – 2.4</td><td><span class="sw" style="background:#2f6fd0"></span>Heavy</td><td>64.5 – 115.5</td></tr>
+<tr><td><span class="sw" style="background:#86d1a4"></span>Light</td><td>2.5 – 15.5</td><td><span class="sw" style="background:#7a3fc0"></span>Very heavy</td><td>115.6 – 204.4</td></tr>
+<tr><td></td><td></td><td><span class="sw" style="background:#c2185b"></span>Extremely heavy</td><td>≥ 204.5</td></tr>
+</table></div>
+<h3>Cyclone intensity (maximum sustained wind)</h3>
+<p>D 17–27 kt · DD 28–33 kt · CS 34–47 kt · SCS 48–63 kt · VSCS 64–89 kt · ESCS 90–119 kt · SuCS ≥ 120 kt.</p>
+</section>
+
+<!-- ======================================================= -->
+<section id="tphi"><h2>3. T-phi grams, station indices and Synoptic Chart Analysis <a class="top" href="#top">↑ top</a></h2>
+<h3>Data</h3>
+<ul>
+  <li>Source: IMD CLIMS RS/RW data for all stations. For each ascent the File-3 standard summary (<code>_sum.txt</code>) is read, or the File-4 zip when File-3 is missing.</li>
+  <li>Levels used: time, pressure (hPa), temperature, relative humidity, dew point, geopotential height, wind direction and speed.</li>
+  <li>About 45 stations report at a typical 00 UTC ascent.</li>
+</ul>
+<h3>What is drawn</h3>
+<ul>
+  <li>T-phi gram with the parcel path; positive area (CAPE) shaded red and negative area (CIN) blue; wind barbs.</li>
+  <li>An index sheet of 39 values per station, including: surface-based, mixed-layer and most-unstable CAPE; CIN; LCL, LFC and EL; lifted index and Showalter index; K index; total totals; SWEAT; precipitable water; DCAPE and the corresponding maximum downdraft speed; bulk wind shear and storm-relative helicity; supercell composite (SCP) and significant tornado parameter (STP); wet-bulb zero height.</li>
+  <li>Quality flags: values outside physical limits (e.g. CAPE above 7000 J/kg, precipitable water outside 2–90 mm, K index outside −40 to 60) are flagged on the sheet, not hidden. Check the ascent before using a flagged index.</li>
+</ul>
+<h3>Station Indices (7 days) tab</h3>
+<ul>
+  <li>Every value on the index sheet is also saved for each station and ascent. The tab draws them as one small chart per index for the last 7 days, grouped as convective energy, moisture, stability indices, heights and levels, boundary layer and inversion, and shear and severe weather.</li>
+  <li>00 UTC and 12 UTC are drawn as two separate lines, so the diurnal difference does not hide the trend. A gap of more than 30 hours breaks the line.</li>
+  <li>A red ring marks an ascent that carried a data-check flag on its T-phi gram; check that chart before using the value.</li>
+  <li>Choose the station from the list (or step with ◀ ▶). The page opens on New Delhi and then remembers the last station. A link can open one station directly, e.g. <code>#delhi-42182</code> (New Delhi) or <code>#delhi-42809</code> (Kolkata).</li>
+  <li>The last 10 days are kept for every station; the 7-day window ends on the newest ascent of any station.</li>
+</ul>
+<h3 id="wind">India data feeding the Synoptic Chart Analysis (former Upper-air Winds and METAR tabs)</h3>
+<p>The Upper-air Winds and METAR tabs were replaced by the <a href="#global">Synoptic Chart Analysis</a> tab on 8 December 2026; all their tools are now in that tab, and their old links (<code>#wind</code>, <code>#wind-850</code>, <code>#wind-sfc</code>, <code>#metar</code>) open it at the same level. Their India data are still collected in every T-phi run and added to the Synoptic Chart Analysis:</p>
+<ul>
+  <li><b>IMD RS/RW (CLIMS), standard levels:</b> taken from the same ascent that gives the T-phi gram. Wind is interpolated as its east–west and north–south parts in log-pressure, using only levels that carry a wind report; a level is left blank when the nearest wind report is more than about 8 % of the pressure away (e.g. 40 hPa at 500 hPa). A level below the station or above the balloon burst is not given. The data files show a missing wind as 0° / 0 kt: above 850 hPa this is treated as "no report", at 925 and 850 hPa as calm. Levels 925, 850, 700, 600, 500, 400, 300, 250, 200, 150 and 100 hPa (<code>winds/&lt;date_hour&gt;Z/winds.json</code>, kept for good).</li>
+  <li><b>India SYNOP:</b> from IMD's WIS2 node, or the same SYNOP reports from the WMO GTS through Ogimet (blocks 42 and 43), every 3 hours, the last 30 hours in each run (<code>winds/&lt;date_hour&gt;Z/sfc.json</code>).</li>
+  <li><b>India METAR:</b> METARs of India and neighbouring countries from NOAA's Aviation Weather Center (<code>winds/&lt;date_hour&gt;Z/metar.json</code>).</li>
+  <li>These lists hold a few stations that the world collections lack (e.g. SYNOP 42474, METAR VILH Leh, VOPB Port Blair, VYMD Mandalay); they are added where the world data have no report of the station, and fill values the world report lacks.</li>
+  <li>The picture maps that the old tab showed are still made and kept 45 days (months older than that go into zip files of the GitHub release "upper-air-winds-archive"); they are no longer shown on the page.</li>
+</ul>
+
+<h3 id="global">Synoptic Chart Analysis tab: the whole globe, surface to 100 hPa</h3>
+<p>A live world map drawn by the browser from the observations themselves, not from pre-made pictures. It can be moved and zoomed anywhere; any number of levels and parameters can be drawn one over another; ECMWF analysis fields can be put under the observations to fill the gaps between them; and the chart can be analysed on screen with the usual tools (streamlines, troughs, ridges, jet axis, shear lines, isolines, C / A / L / H). Link: <a href="https://krishhindustan-creator.github.io/rsrw-tphigrams/#glob" target="_top">rsrw-tphigrams#glob</a>.</p>
+
+<h3 id="global-src">Synoptic Chart Analysis: data sources</h3>
+<p>The world observations are WMO Global Telecommunication System (GTS) bulletins as received at NOAA's <b>NWS Telecommunication Gateway</b> (<code>https://tgftp.nws.noaa.gov/SL.us008001/</code>). Each kind of report sits in its own folder as rotating files <code>sn.0000</code> … <code>sn.0300</code>; a new file is added about every 5 minutes and the folder holds at least the last 24 hours. The folder's <code>ls-lt</code> file gives the time of every file.</p>
+<div class="tbl"><table>
+<tr><th>Data</th><th>Code / form</th><th>Source</th><th>Used for</th></tr>
+<tr><td>Radiosonde TEMP (land), parts A and B; pilot balloon PILOT, parts A and B</td><td>FM-35 TEMP, FM-32 PILOT (text)</td><td><code>DF.an/DC.vsndn/DS.raobf/</code></td><td>Upper air at standard levels</td></tr>
+<tr><td>Radiosonde TEMP SHIP, TEMP MOBIL</td><td>FM-36, FM-38 (text)</td><td><code>DF.an/DC.vsndn/DS.raobs/</code></td><td>Upper air over the oceans</td></tr>
+<tr><td>High-resolution radiosonde (many countries now send only this)</td><td>BUFR, template 3 09 052</td><td><code>DF.bf/DC.vsndn/DS.raobf/RE.high/</code>, <code>RE.low/</code>, <code>DF.bf/DC.vsndn/DS.raobs/</code></td><td>Upper air at standard levels</td></tr>
+<tr><td>SYNOP (land surface)</td><td>FM-12 (text)</td><td><code>DF.an/DC.sflnd/DS.synop/</code></td><td>Surface</td></tr>
+<tr><td>Ship reports</td><td>FM-13 SHIP (text)</td><td><code>DF.an/DC.sfmar/DS.ships/</code></td><td>Surface over the oceans</td></tr>
+<tr><td>Drifting and moored buoys</td><td>FM-18 BUOY (text)</td><td><code>DF.an/DC.sfmar/DS.dbuoy/</code></td><td>Surface over the oceans</td></tr>
+<tr><td>Aircraft (automatic)</td><td>FM-42 AMDAR (text)</td><td><code>DF.an/DC.sluan/DS.amdar/</code></td><td>Upper-air wind and temperature</td></tr>
+<tr><td>Aircraft (pilot reports)</td><td>AIREP / ARP (text)</td><td><code>DF.an/DC.sluan/DS.airep/</code></td><td>Upper-air wind and temperature</td></tr>
+<tr><td>METAR, whole world</td><td>METAR (text)</td><td><code>https://tgftp.nws.noaa.gov/data/observations/metar/cycles/HHZ.TXT</code> (one file per hour of the day, replaced every 24 h)</td><td>Surface</td></tr>
+<tr><td>IMD RS/RW ascents (CLIMS); India SYNOP (WIS2 / Ogimet); India METAR (Aviation Weather Center)</td><td>decoded by the T-phi program (see above)</td><td><code>winds/&lt;date_hour&gt;Z/</code> files of the same web page</td><td>India upper air and surface</td></tr>
+<tr><td>ECMWF IFS analysis fields</td><td>GRIB2, 0.25°</td><td>ECMWF open data <code>https://data.ecmwf.int/forecasts/</code> (CC BY 4.0)</td><td>Filling the gaps between observations (below)</td></tr>
+</table></div>
+<ul>
+  <li><b>Station positions:</b> WMO stations from NOAA's station list <code>isd-history.csv</code> (NCEI; station numbers ending in 0, the latest record of each WMO index; about 18,000 stations with name and country). The positions of Indian stations in the India station table replace those of the list; Ramagundam (43086), missing from the lists, is added. METAR stations from the Aviation Weather Center's station list <code>aviationweather.gov/data/cache/stations.cache.json.gz</code> (about 8,900 ICAO stations). Both lists are refreshed once a week and saved as <code>global/names.json</code>, which also gives the names shown when a station is clicked. Reports of stations not in the lists (about one SYNOP in ten worldwide, mostly new or national stations) are left out.</li>
+  <li><b>Ships, buoys and aircraft</b> carry their own position in the report.</li>
+  <li><b>IMD RS/RW:</b> the CLIMS ascents are added to the world upper-air data of the same hour. For an Indian station reported both ways, the CLIMS values are used and the GTS copy only fills levels CLIMS does not have. A pilot-balloon ascent given in heights is put on the standard levels in the same way as a GTS PILOT part B (below).</li>
+  <li><b>Not used:</b> TEMP and PILOT parts C and D (above 100 hPa), TEMP part B significant levels and the extra levels of the BUFR soundings (only the standard levels are plotted), dropsondes, wind profilers, satellite winds, and the very large international BUFR collective <code>DF.bf/DC.intl/</code> (about 14 GB a day).</li>
+</ul>
+
+<h3 id="global-model">Synoptic Chart Analysis: ECMWF analysis to fill the data gaps</h3>
+<ul>
+  <li><b>Why:</b> over the oceans, deserts, the Himalaya and much of Asia and Africa the observations are far apart. The analysis of a global model joins them up: it is the model's best estimate of the atmosphere at that hour, made from all observations (including satellites) and the model's own short forecast. It can be drawn under the observations, or (for wind barbs) only where there is no observation nearby, so that the chart can be analysed everywhere.</li>
+  <li><b>Which analysis:</b> the ECMWF IFS high-resolution analysis, from ECMWF's free open data (0.25°, the same files used elsewhere on these pages): step 0 of the 00, 06, 12 and 18 UTC runs. ERA5 is not used: it is published only about 5 days later (and its early "ERA5T" version needs a registered key), so it cannot serve a daily chart; for an old date the ECMWF analysis kept on the page (45 days for the India region) is used instead.</li>
+  <li><b>First guess until the analysis is out:</b> ECMWF publishes the 00 UTC analysis at about 07:00–08:00 UTC and the 12 UTC analysis at about 19:00–20:00 UTC. Until then, the hour gets the 6-hour forecast of the run 6 hours earlier (e.g. 18 UTC + 6 h for 00 UTC), or the 12-hour forecast of the run 12 hours earlier, which is very close to the analysis. The page always says which is shown ("ECMWF IFS analysis" or "ECMWF IFS 6-h forecast (first guess)", with the run), in the time list ("analysis" / "first guess"), under the layers and on a saved picture. A later run replaces a first guess by the analysis as soon as ECMWF publishes it. Each run looks at the last 36 hours (00, 06, 12, 18 UTC).</li>
+  <li><b>Fields:</b> at 1000, 925, 850, 700, 600, 500, 400, 300, 250, 200, 150 and 100 hPa: wind (u, v), geopotential height, temperature and relative humidity; at the surface: mean-sea-level pressure, 10-m wind, 2-m temperature, 2-m dew point (for relative humidity) and surface pressure (to hide the levels below the ground, e.g. 850 hPa over Tibet and Iran).</li>
+  <li><b>Preparing the fields:</b> each field is cut from ECMWF's file by its byte range (the file's <code>.index</code> gives them), decoded with ecCodes, and turned into two grids: <b>1° for the whole globe</b> (every 4th point, 360 × 181) and <b>0.5° for India and around (40–110° E, 10° S – 45° N; 141 × 111)</b>. MSL pressure is smoothed first (two passes of a 5 × 5-point box, about 1.25°) to remove the small-scale noise over the mountains, as on hand-drawn charts. Values are stored as whole numbers (wind 0.1 m/s, height 1 m, temperature 0.1 °C, humidity 1 %, pressure 0.1 hPa), as differences along each row, and compressed (gzip): about 3 MB per hour for the globe and 0.7 MB for India. Downloading and preparing seven hours takes about 25 seconds.</li>
+  <li><b>Kept:</b> the 1° world fields for 7 days; the 0.5° India fields for 45 days. When the map shows only the India area and is zoomed in, the 0.5° fields are used; otherwise the 1° fields.</li>
+  <li><b>Analysis layers</b> (in each layer's parameter list, under "ECMWF analysis"):
+    <ul>
+      <li><b>Wind:</b> barbs on the model grid, about 40 pixels apart (28 with "more stations"), lighter than the observed barbs and without a station dot. With <b>"analysis barbs only in data gaps"</b> (ticked by default) a model barb is left out wherever an observation of the same level (radiosonde, pilot balloon, aircraft, or at the surface SYNOP, METAR, ship or buoy, as switched on) lies within about 40–80 pixels, so the model fills only the gaps. Untick it to see the model everywhere, e.g. to compare it with the observations.</li>
+      <li><b>Streamlines:</b> drawn by the browser from the wind field: starting points every 58 pixels (40 with "more stations"), each line followed forward and backward in steps of 2.6 pixels (second-order Runge–Kutta, with the east–west part divided by the cosine of latitude so the line follows the flow on this map) until it reaches another line, leaves the map, meets calm air (below about 0.3 m/s) or goes below the ground; arrows every 70 pixels.</li>
+      <li><b>Height contours</b> (dam): every 3 dam at 1000–700 hPa, 6 dam at 600–500 hPa, 12 dam at 400–100 hPa. <b>Isobars</b> (MSL pressure): every 2 hPa. <b>Isotherms</b> (dashed): every 2 °C at the surface and up to 500 hPa, every 4 °C above. Contours are found by the marching-squares method on the grid, every second line drawn thicker, with value labels spread over the map.</li>
+      <li><b>Isotachs</b> (shaded): upper levels from 30, 50, 70, 90, 110 and 130 kt (light blue to dark red, for jet streams); surface from 15, 20, 25, 30 and 40 kt. <b>Relative humidity</b> (shaded green): from 70 % and 90 %. The colour key is shown in the legend on the map. Shading lies under the coastlines and borders.</li>
+    </ul></li>
+  <li>The model values agree closely with the radiosondes, e.g. at 500 hPa on 8 Dec 2026 00 UTC: New Delhi observed 290°/61 kt, 5750 m, −13.3 °C, first guess 290°/63 kt, 5746 m, −13.7 °C; Kolkata observed 290°/57 kt, first guess 292°/55 kt. Where the two differ, the observation is the truth at that point; the analysis is for the spaces in between.</li>
+</ul>
+
+<h3 id="global-run">Synoptic Chart Analysis: how and when the data are collected</h3>
+<ul>
+  <li><b>When:</b> in every run of the T-phi workflow (GitHub Actions, <code>tphi.yml</code> in the cyclone-nwp repository: 07:30, 09:00, 19:30 and 21:00 IST, and whenever "Run workflow" is used), after the T-phi grams and the India data. The program is <code>rsrw_global.py</code> (with <code>rsrw_model.py</code> for the ECMWF fields); <code>rsrw_tphigrams.py</code> loads it at its end (<code>rsrw_global.install()</code>). If this step fails, the T-phi grams are still published.</li>
+  <li><b>Only new files:</b> the newest file time of each gateway folder is kept in <code>global/state.json</code>; each run downloads only the files that arrived since the previous run (less 10 minutes of overlap), so late reports are added to hours already on the page. The very first run reads the last 30 hours of text reports and the last 14 hours of BUFR soundings. At most 400 files per folder are read in one run, files larger than 30 MB are skipped, and 8 files are downloaded at a time. The first run downloaded about 1,770 files (115 MB) in about 5 minutes; a normal run reads a few hundred files in 1–2 minutes.</li>
+  <li><b>Time limit:</b> the whole step has about 12 minutes; decoding stops after about 8 minutes and the ECMWF fields get what is left (at least 2 minutes).</li>
+  <li><b>Hours ("slots"):</b> surface every 3 hours (00, 03, … 21 UTC); radiosondes and pilot balloons at 00, 06, 12 and 18 UTC (each ascent goes to the nearest of these within 3 hours, because the balloon is launched about 45 minutes before the hour); aircraft every 3 hours (reports within 90 minutes of the hour); ships and buoys within 45 minutes of the hour; SYNOP only at the exact 3-hourly hours; ECMWF fields at 00, 06, 12 and 18 UTC.</li>
+  <li><b>METAR:</b> for each 3-hourly hour of the last 21 hours the hourly world METAR file is read; for each airport the report nearest to the hour is used, from 35 minutes before to 10 minutes after. Each hour is read twice: soon after the hour and again at least 4 hours later, to add late reports.</li>
+  <li><b>Merging:</b> for every hour with new reports, the data already on the page are read back and the new reports are added; a newer report of the same station replaces the older one. For soundings, levels are merged value by value (a missing value never replaces a reported one).</li>
+  <li><b>Kept:</b> the whole globe for 10 days; after that only the India region (40–110° E, 10° S – 45° N) is kept, up to 45 days (the time list marks such hours "India region"). ECMWF fields as above.</li>
+</ul>
+
+<h3 id="global-dec">Synoptic Chart Analysis: decoding the reports</h3>
+<p>Each gateway file holds many WMO bulletins, separated by <code>####…####</code> lines. Each bulletin starts with its abbreviated heading <code>TTAAii CCCC YYGGgg</code> (e.g. <code>USIN01 DEMS 080000</code>); the reports in it end with <code>=</code>. The day of a report is taken from the report and its month and year from the bulletin time. The decoders are written for this project in Python.</p>
+<ul>
+  <li><b>TEMP part A</b> (<code>TTAA</code>, ship <code>UUAA</code>, mobile <code>IIAA</code>): <code>YYGGId</code> gives day, hour and the last standard level with a wind (Id); a day above 50 means the winds are in knots (day + 50), otherwise in m/s. Ships and mobile stations give their position as <code>99LaLaLa QcLoLoLoLo</code> (tenths of a degree; quadrant Qc 1 = N/E, 3 = S/E, 5 = S/W, 7 = N/W). <code>99PPP</code> is the surface (levels below it are left out). Each standard level is <code>PPhhh TTTaDD dddff</code>: PP = 00 (1000 hPa), 92, 85, 70, 50, 40, 30, 25, 20, 15, 10; the height hhh is decoded per level (1000 hPa in metres, 500 above 500 = negative; 925 and 850 hPa in metres with 1000 added at 850; 700 hPa 2000 or 3000 added; 500 and 400 hPa in decametres; 300 and 250 hPa in decametres with 1000 dam added below 300/500; 200 to 100 hPa in decametres plus 1000 dam). Temperature TTTa in tenths, negative when the tenths digit is odd. Dew-point depression DD: 00–50 in tenths of a degree, 56–99 = DD − 50 whole degrees. Wind dddff: direction to 5°, the hundreds of the speed are added to the direction (ddd mod 5). Decoding stops at the tropopause (88) and maximum-wind (77) groups.</li>
+  <li><b>PILOT part A</b> (<code>PPAA</code>): groups <code>44nP1P1</code> or <code>55nP1P1</code> followed by n winds, the first at level P1P1 and the rest at the following standard levels.</li>
+  <li><b>PILOT part B</b> (<code>PPBB</code>): groups <code>9tnu1u2u3</code> give up to three heights in units of 300 m (tens digit tn, units u1 u2 u3; a leading 1 instead of 9 means units of 500 m; a "/" as first unit with tn = 0 is the surface), each followed by one wind group. Heights are put on standard levels using typical heights of the levels for the latitude (tropics up to 25°, middle latitudes about 40°, polar from 55°, interpolated between): the observed height nearest to each level's height is used if within 600 m.</li>
+  <li><b>BUFR soundings</b> are decoded with ECMWF's <b>ecCodes</b> library (Python package <code>eccodes</code>, installed automatically). Messages of data category 2 (vertical soundings); messages with several stations (uncompressed subsets) are read station by station. The level arrays (pressure, temperature, dew point, geopotential height, wind direction and speed) are read together; a level is used if its pressure is within 0.6 hPa of a standard level. Extra pressures after the level list (the wind-shear part of the template) are ignored. Units: K → °C, m/s → kt. Station = WMO block and station number, or the ship/mobile identifier.</li>
+  <li><b>SYNOP</b> (FM-12, <code>AAXX YYGGiw IIiii …</code>, the same decoder as for the India SYNOP): iRiXhVV (visibility VV), Nddff (cloud, wind; iw gives knots or m/s, 99 + 00fff for 100 kt and more), 1snTTT temperature, 2snTdTdTd dew point, 4PPPP sea-level pressure (tenths of hPa), 6RRRtR rainfall and its period, 7wwW1W2 present weather; section 3: 1snTxTxTx maximum and 2snTnTnTn minimum temperature, 7R24R24R24R24 24-hour rainfall (9999 = trace, shown as 0), 58ppp / 59ppp 24-hour pressure rise / fall. A dew point more than 0.5 °C above the temperature is dropped as a coding error.</li>
+  <li><b>SHIP</b> (FM-13, <code>BBXX</code>): call sign, <code>YYGGiw</code>, <code>99LaLaLa QcLoLoLoLo</code>, then the same groups as SYNOP (same decoder).</li>
+  <li><b>BUOY</b> (FM-18, <code>ZZYY</code>): buoy number, <code>YYMMJ GGggiw</code>, position <code>QcLaLaLaLaLa LoLoLoLoLoLo</code> in thousandths of a degree, section 111: 0ddff wind, 1snTTT air temperature, 2snTdTdTd dew point, 4PPPP sea-level pressure; reading stops at section 222 (sea temperature, waves), 333 and 444. Buoys without a number are kept apart by position.</li>
+  <li><b>AMDAR</b> (FM-42): phase of flight (ASC, DES, LVR, LVW, UNS or ///), aircraft identifier, latitude ddmmN/S and longitude dddmmE/W (degrees and minutes), day-hour-minute, flight level Ffff (hundreds of feet), temperature MS/PS in tenths of °C, wind ddd/fff in knots.</li>
+  <li><b>AIREP</b> (ARP): aircraft, position ddmmNdddmmE (combined), time hhmm, flight level Ffff, temperature MS/PS in whole degrees, wind ddd/ff KT (km/h turned into knots). Reports with unusual extra text between flight level and temperature are skipped.</li>
+  <li><b>Aircraft level:</b> the flight level is turned into pressure with the ICAO standard atmosphere: h = FL × 30.48 m; p = 1013.25 (1 − 2.25577×10⁻⁵ h)^5.25588 hPa below 11 km, p = 226.32 exp(−(h − 11000)/6341.6) above. The report goes on the nearest standard level if within 25 hPa (1000, 925, 300), 30 (850, 400), 35 (700, 600, 500), 20 (250, 200), 15 (150) or 10 hPa (100); its exact pressure is shown when it is clicked.</li>
+  <li><b>METAR:</b> wind dddffGggKT (also MPS and KMH; a gap before KT is accepted), VRB below 3 kt = calm, otherwise VRB gets no barb; visibility in metres (9999 = 10 km), CAVOK, or statute miles (× 1.609 km); weather groups turned into the nearest WMO ww code (e.g. +TSRA 97, TS 17, SHRA 80, RA 63, DZ 53, SN 73, FG/FZFG 45, MIFG/BCFG/PRFG 11, BR 10, HZ 5, DU/SA 6, FU 4, DS/SS 31; vicinity "VC" groups ignored); cloud = largest cover (FEW 2, SCT 4, BKN 6, OVC 8 oktas; SKC, CLR, NSC, NCD 0); temperature/dew point TT/TdTd (M = minus); pressure = QNH (Q in hPa, A in inches of mercury × 33.8639). Remarks (RMK) and trend groups (TEMPO, BECMG, NOSIG) are not read.</li>
+  <li><b>Plausibility limits</b> (a value outside is dropped, the rest of the report kept): pressure 870–1085 hPa; temperature −80 to 60 °C; dew point −90 to 40 °C; maximum −80 to 60 °C, minimum −90 to 50 °C; wind up to 150 kt (direction up to 360°); 24-hour rain up to 1500 mm; 24-hour pressure change ±40 hPa; aircraft wind up to 400 kt.</li>
+</ul>
+
+<h3 id="global-files">Synoptic Chart Analysis: files on the web page</h3>
+<div class="tbl"><table>
+<tr><th>File</th><th>Contents</th></tr>
+<tr><td><code>global/index.json</code></td><td>List of hours with the number of soundings (ua), IMD soundings (ui), surface reports (sf) and aircraft reports (ac), the kind of ECMWF field (m: an = analysis, fg6 / fg12 = first guess) and whether only the India region is kept (trim); levels; time of the last update; days kept</td></tr>
+<tr><td><code>global/&lt;YYYYMMDD_HH&gt;Z/ua.json</code></td><td>Upper air: <code>{station: [lat, lon, source, {level: [wind direction °, speed kt, height m, T °C, Td °C]}]}</code>; source I = IMD RS/RW (CLIMS), T = TEMP, B = BUFR sounding, P = pilot balloon</td></tr>
+<tr><td><code>global/&lt;YYYYMMDD_HH&gt;Z/sf.json</code></td><td>Surface: <code>{station: [lat, lon, source, pressure hPa, T, Td, wind direction, speed kt, ww, cloud okta, 24-h pressure change, Tmax, Tmin, 24-h rain mm, visibility km]}</code>; source S = SYNOP, M = METAR (key M + ICAO), H = ship, Y = buoy. About 10,000–11,000 reports per hour (0.8 MB)</td></tr>
+<tr><td><code>global/&lt;YYYYMMDD_HH&gt;Z/ac.json</code></td><td>Aircraft: <code>{aircraft@hhmm: [lat, lon, level hPa, wind direction, speed kt, T, pressure hPa]}</code></td></tr>
+<tr><td><code>global/&lt;YYYYMMDD_HH&gt;Z/model.json</code></td><td>ECMWF fields of the hour: source text, kind, run and step, the two grids (first longitude and latitude, spacing, size), the variables and their scales</td></tr>
+<tr><td><code>global/&lt;YYYYMMDD_HH&gt;Z/m1_&lt;level&gt;.gz</code>, <code>m2_&lt;level&gt;.gz</code></td><td>ECMWF fields of one level on the 1° world grid (m1) and the 0.5° India grid (m2): u, v, height, temperature, humidity (upper levels) or MSL pressure, 10-m u and v, 2-m temperature and dew point, surface pressure (<code>sfc</code>); 16-bit whole numbers, differences along each row, gzip</td></tr>
+<tr><td><code>global/base.json</code></td><td>Map outlines (below)</td></tr>
+<tr><td><code>global/names.json</code></td><td>WMO and ICAO station positions, names and countries</td></tr>
+<tr><td><code>global/state.json</code></td><td>Newest file time of each gateway folder; METAR hours already read; India lists already added; ECMWF field kind of each hour</td></tr>
+</table></div>
+<p>A data file is loaded by the browser only when its hour (and, for model fields, its level) is used. GitHub Pages sends the JSON files compressed (about a quarter of their size).</p>
+
+<h3 id="global-plot">Synoptic Chart Analysis: how the map is drawn</h3>
+<ul>
+  <li><b>Map:</b> drawn on an HTML canvas in the browser, in the equidistant cylindrical projection (Plate Carrée: longitude and latitude in proportion). The map wraps round at 180° so the Pacific can be viewed across the date line. Zoom from the whole world to about 900 pixels per degree.</li>
+  <li><b>Outlines:</b> Natural Earth 10 m countries in India's view of borders (<code>ne_10m_admin_0_countries_ind</code>), simplified to about 0.04° (islands and lakes under 0.02 square degrees left out), and the states of India (<code>ne_10m_admin_1_states_provinces</code>, simplified to 0.02°, shown when zoomed in). Stored as whole hundredths of a degree, each point as the difference from the previous one (0.4 MB). Land is cream, sea light blue.</li>
+  <li><b>Latitude/longitude lines</b> every 20°, 10°, 5° or 2° depending on the zoom, labelled at the left and bottom edges; the pointer's latitude and longitude are shown at the bottom left.</li>
+  <li><b>Fewer stations when zoomed out (decluttering):</b> the map is divided into square cells and only the first station in each cell is drawn: 34 pixels for wind barbs, 30 for values, 64 for station plots; for upper-air layers 38 pixels, 46 with three or more layers, 62 with station plots. "More stations" makes the cells 40 % smaller. Order of preference: IMD RS/RW, radiosonde TEMP, BUFR sounding, pilot balloon; at the surface SYNOP, METAR, ship, buoy. All upper-air observation layers use the same chosen stations, so the barbs of all levels sit on the same station.</li>
+  <li><b>Wind barbs</b> (WMO convention): the staff points to the direction the wind blows from; the speed is rounded to 5 kt; pennant = 50 kt, full feather = 10 kt, half feather = 5 kt (a lone half feather is set in from the end); below 2.5 kt a circle (calm). Feathers point to the low-pressure side: to the left of the staff looking downwind in the northern hemisphere, mirrored in the southern hemisphere. The barb is 24 pixels long and grows up to 1.7 times when zoomed in.</li>
+  <li><b>Symbols:</b> dot = SYNOP, radiosonde or pilot balloon; small square = METAR or aircraft report; no dot = ECMWF barb.</li>
+  <li><b>Surface station plot:</b> barb from the station; temperature upper left (red), dew point lower left (green), sea-level pressure upper right as the last three digits in tenths of hPa (blue; 152 = 1015.2 hPa; for METAR the QNH), present weather as letters lower right (purple: TS, RA, SHRA, DZ, SN, FG, BR, HZ, DU, FU, SQ …).</li>
+  <li><b>Upper-air station plot:</b> barb; temperature upper left (red); T − Td lower left (green); height in decametres upper right (blue).</li>
+  <li><b>Single parameter:</b> the value above the station in the layer's colour with a white edge: pressure to 0.1 hPa; 24-hour rain to 0.1 mm ("tr" below 0.05, whole mm from 10 mm); visibility in km (m below 1 km, "10+" from 10 km); 24-h pressure change with its sign; relative humidity in % from temperature and dew point (Magnus formula: RH = 100 · exp(17.625 Td/(243.04 + Td)) / exp(17.625 T/(243.04 + T))); temperatures and cloud whole numbers; height in dam.</li>
+  <li><b>Layer colours</b> (changeable): observed winds by level 1000 hPa brown, 925 red, 850 orange-red, 700 amber, 600 yellow-green, 500 green, 400 teal, 300 blue, 250 indigo, 200 purple, 150 magenta, 100 black; ECMWF wind and streamlines grey, heights and isobars blue, isotherms red, RH green, isotachs purple.</li>
+  <li><b>Layers</b> are drawn in list order, the last on top (↓ moves a layer down the list, i.e. on top of the others); shaded ECMWF layers always lie under the outlines and the other layers. Each layer has a level, a parameter, a colour and a "show" box; the layers are remembered by the browser.</li>
+  <li><b>Data switches</b> act on all observation layers: IMD RS/RW (CLIMS), radiosonde (GTS, text and BUFR), pilot balloon, aircraft, SYNOP, METAR, ships and buoys. Aircraft are drawn on upper-air layers showing wind, temperature or the station plot.</li>
+  <li><b>Opening hour:</b> the newest hour with more than 50 soundings and 1,000 surface reports; then the last hour chosen is remembered.</li>
+</ul>
+
+<h3 id="global-use">Synoptic Chart Analysis: using the tab</h3>
+<ul>
+  <li><b>Moving and zooming:</b> in View mode drag the map; mouse wheel or two-finger pinch zooms where the pointer is (in every mode); + / − buttons; ↺ goes back to the chosen region. Regions: World (180° W–180° E, 62° S–80° N), India (60–100° E, 4–38° N), South Asia and Indian Ocean (40–110° E, 15° S–40° N), Asia, Middle East and Arabia, Europe, Africa, North America, South America, Australia, West Pacific.</li>
+  <li><b>Quick sets of layers:</b> <i>with ECMWF analysis in the data gaps:</i> 925, 850 and 700 hPa observed winds + analysis winds in gaps; 500 hPa observed winds + analysis heights and winds; 200 hPa observed winds + analysis isotachs and winds; surface station plot + analysis isobars; 850 hPa observed winds + analysis streamlines. <i>Observations:</i> winds 925 → 100 hPa together (925, 850, 700, 500, 300, 200, 100); lower-level winds (925, 850, 700); jet-level winds (300, 250, 200); surface station plot; surface pressure + wind; surface temperature + wind; maximum temperature; minimum temperature; 24-hour rainfall; surface relative humidity; visibility + weather; 850 hPa wind over surface temperature; 850, 500 and 200 hPa station plots; aircraft winds of all levels (other data switched off). <i>ECMWF analysis only:</i> 500 hPa heights + temperature; 850 hPa streamlines + relative humidity; 200 hPa isotachs + streamlines; surface isobars + 10-m wind.</li>
+  <li><b>Observation parameters, upper air:</b> station plot, wind, temperature, dew point, T − Td (dryness), relative humidity, height (dam). <b>Surface:</b> station plot, wind, MSL pressure / QNH, temperature, dew point, relative humidity, maximum and minimum temperature, 24-hour rainfall, visibility, total cloud, 24-hour pressure change, present weather. <b>ECMWF analysis:</b> wind, streamlines, height contours (isobars at the surface), isotherms, relative humidity (shaded), isotachs (shaded).</li>
+  <li><b>Clicking a station</b> (in View mode) opens its name, position, source and all values (with relative humidity). For a sounding: a table of all levels (wind, T, Td, RH, height) and a <b>hodograph</b>: each level's wind as u = −V sin(dir), v = −V cos(dir) in knots, joined from the lowest to the highest level, points coloured and labelled by level, rings at quarters of the strongest wind. Below it, the turning of the wind between successive reported levels up to 400 → 300 hPa is listed where it is 10° or more: "veers" = turns clockwise with height, "backs" = anticlockwise (in the northern hemisphere veering means warm advection and backing cold advection; the note reverses in the southern hemisphere).</li>
+  <li><b>Analysis tools</b> (the same as on the former Upper-air Winds charts): streamline (arrows in the direction drawn), trough (dashed), ridge (zig-zag), jet axis (thick line with a pale band and an arrow; asks for the core speed), shear line / wind discontinuity (dash-dot), isoline (asks for its value, e.g. 1008, 588, 40 kt), pen, arrow, text, and the symbols C (cyclonic circulation, red, ringed), A (anticyclone, blue), L (red) and H (blue). Each tool has its usual colour, which can be changed (seven colours); thin, medium or thick lines. Lines are smoothed (Catmull–Rom curves through the points drawn). Eraser (tap a line, symbol or text), undo and redo (also Ctrl+Z / Ctrl+Y), clear, hide / show, full screen. Works with mouse, finger or stylus.</li>
+  <li><b>"Analysis of":</b> each level has its own drawing for each hour (surface, 1000 … 100 hPa), chosen in this list; a quick set selects its level automatically. Drawings are stored in latitude and longitude, so they stay in place when the map is moved or zoomed, and come back when that hour and level are opened again. They are kept in the browser (localStorage) and are not shared with other users.</li>
+  <li><b>Copy from…:</b> puts onto the present drawing a copy of the drawing you looked at before, the same level at the latest earlier hour that has a drawing, or another level of the same hour — useful to start from the previous analysis.</li>
+  <li><b>Save PNG:</b> saves the map as shown (at least 1,200 pixels wide), with the drawing and a caption with the date, hour, the level analysed, the sources (and the ECMWF run, if a model layer is shown) and the list of layers in their colours. <b>Export / Import:</b> all drawings as one file, to keep them or move them to another computer or browser.</li>
+  <li>Old links of the former tabs still work: <code>#wind-850</code>, <code>#wind-500</code>, <code>#wind-200</code>, <code>#wind-925</code>, <code>#wind-700</code> open the matching "observed winds + analysis in gaps" set, <code>#wind-sfc</code> and <code>#metar</code> the surface set.</li>
+</ul>
+
+<h3 id="global-india">Synoptic Chart Analysis: what it gives over India, and the limits</h3>
+<ul>
+  <li>Over India (60–100° E, 4–38° N), on 7–8 December 2026: about 540 SYNOP stations at 12 UTC (the former India surface charts had about 330), about 90–120 METARs (former charts about 40), 10–25 ships and buoys in the Arabian Sea and Bay of Bengal, and 27–32 radiosondes from the GTS (Indian stations and neighbours), plus the 35–40 CLIMS RS/RW ascents; the few stations only in the India lists are added too, so nothing of the former tabs is lost.</li>
+  <li><b>Aircraft:</b> no aircraft reports over India: Indian aircraft data are not on the GTS in the text forms this gateway holds, and the gateway's aircraft BUFR folder is empty. Aircraft cover mainly the North Atlantic, North Pacific, East Asia, Australia and South America. The ECMWF analysis fills these gaps.</li>
+  <li><b>Indian pilot balloons</b> are not on the GTS; they will be added from CLIMS once that source is set up.</li>
+  <li>SYNOP and TEMP reports from stations missing in NOAA's station list cannot be placed and are left out (about one SYNOP in ten worldwide).</li>
+  <li>Observations are plotted as reported, after the plausibility limits above; there is no further quality control. The ECMWF analysis is a model estimate: use it between the observations, not instead of them.</li>
+</ul>
+
+<h3 id="global-code">Synoptic Chart Analysis: the code</h3>
+<ul>
+  <li><code>rsrw_global.py</code> (cyclone-nwp repository): downloading (<code>listing</code>, <code>fetch_new</code>), bulletin splitting (<code>bulletins</code>, <code>reports</code>), decoders (<code>decode_ttaa</code>, <code>decode_ppaa</code>, <code>decode_ppbb</code>, <code>decode_ship</code>, <code>decode_buoy</code>, <code>decode_amdar</code>, <code>decode_airep</code>, <code>metar_decode</code>, <code>bufr_messages</code> with ecCodes), plausibility limits (<code>_sf</code>), sorting into hours (<code>decode_all</code>), IMD and India-list merge (<code>imd_upper_air</code>, in <code>run</code>), map outlines (<code>base_map</code>), station lists (<code>names_and_positions</code>), writing, merging and keeping 45 days for India (<code>run</code>, <code>keep_remote</code>), and the tab itself (HTML, CSS and JavaScript added to the page by <code>patch_page</code>, which also hides the former Upper-air Winds and METAR tabs and sends their links to this tab).</li>
+  <li><code>rsrw_model.py</code>: ECMWF open-data fields (<code>candidates</code>, <code>fetch_slot</code>, <code>_grids</code>, <code>_smooth</code>, <code>_pack</code>, <code>run</code>, <code>keep</code>).</li>
+  <li><code>rsrw_winds.py</code> and <code>rsrw_surface.py</code>: the India data (CLIMS standard levels, SYNOP, METAR) and the SYNOP decoder used for the world SYNOP too.</li>
+  <li>Libraries: Python requests, numpy, ecCodes, Cartopy/Shapely (map outlines, made only when the outline file is missing); in the browser plain JavaScript (canvas, DecompressionStream for the model fields), no external library.</li>
+</ul>
+<h3>Updates and archive</h3>
+<p>07:30 and 09:00 IST for 00 UTC ascents; 19:30 and 21:00 IST for 12 UTC. The later run adds stations that report late, also to the Synoptic Chart Analysis. A rolling archive keeps all ascents; view by ascent or by station and filter by name.</p>
+</section>
+
+<!-- ======================================================= -->
+<section id="mme"><h2>4. IMD MME: cyclone tracks of 7 models <a class="top" href="#top">↑ top</a></h2>
+<div class="tbl"><table>
+<tr><th>Model (centre)</th><th>Fields / grid used</th><th>Track from</th><th>Data source</th></tr>
+<tr><td>ECMWF HRES (ECMWF)</td><td>IFS ~9 km</td><td>ECMWF's own tracker (track file, BUFR)</td><td>ECMWF open data</td></tr>
+<tr><td>NCEP GFS (NOAA, USA)</td><td>MSLP and 10 m wind, 0.25°</td><td>Own tracker (below)</td><td>NOAA NOMADS</td></tr>
+<tr><td>CMC GDPS (Canada)</td><td>MSLP and 10 m wind speed, 0.15° (~15 km)</td><td>Own tracker</td><td>MSC Datamart</td></tr>
+<tr><td>IMD GFS (IMD)</td><td>MSLP and 10 m wind, model ~12 km, regional cut</td><td>Own tracker</td><td>IMD NWP SFTP server</td></tr>
+<tr><td>NCUM-G (NCMRWF)</td><td>MSLP and 10 m wind, model ~12 km, regional cut</td><td>Own tracker</td><td>IMD NWP SFTP server</td></tr>
+<tr><td>NCUM-R (NCMRWF)</td><td>MSLP and 10 m wind, model ~4 km, regional</td><td>Own tracker</td><td>IMD NWP SFTP server</td></tr>
+<tr><td>NAVGEM (US Navy)</td><td>—</td><td>US Navy track in the JTWC a-deck</td><td>UCAR RAL open a-decks</td></tr>
+</table></div>
+<h3>Own tracker (gridded models)</h3>
+<ul>
+  <li>Fields are cut to 0–35°N, 40–100°E, every 6 h up to +240 h.</li>
+  <li>Centre: minimum of MSLP smoothed over about 50 km, searched within 400 km of the starting position, then within 250 km of the position extrapolated from the last 6 hours.</li>
+  <li>A centre is accepted only if it is at least 1 hPa deeper than the mean MSLP in a 300–500 km ring (2.5 hPa over land); tracking stops after a jump of more than 300 km in 6 h, or when a decaying low over land becomes too weak.</li>
+  <li>MSW = highest 10 m wind within 300 km of the centre; central pressure = lowest MSLP within 75 km.</li>
+  <li>Landfall = first ocean-to-land crossing of the track, found on the coastline by bisection and interpolated in time; the nearest coastal place is named.</li>
+  <li>The starting position of the system in each basin comes from ECMWF's tracker for that basin.</li>
+</ul>
+<h3 id="basins">Two basins: the basin selector</h3>
+<ul>
+  <li>At every update, the IMD MME and the ECMWF ensemble are run <b>separately for the Arabian Sea and for the Bay of Bengal</b>, so a system in each basin gets its own tracks, plumes and tables, even when both basins are active at the same time.</li>
+  <li>On the <b>IMD MME</b> and <b>ECMWF ENS</b> tabs, the drop-down next to the run chooses the basin. Each option shows how many maps that basin has in the selected run, e.g. “Bay of Bengal · 7 maps”, so an active basin is easy to spot.</li>
+  <li>When a basin has no system in a run, it shows a single “no system” card (“No system tracked over this basin in this run”), not an error. The basin is checked again at every update, and the maps replace the card as soon as a system appears.</li>
+  <li>The page opens on the Arabian Sea; the basin you choose is kept while you move between runs and tabs, until the browser tab is closed.</li>
+  <li>Download links are labelled with the basin, and the ECMWF run-comparison table is made for each basin separately.</li>
+  <li>The IMD model files (IMD GFS, NCUM-G, NCUM-R) are downloaded once per run and used for both basins.</li>
+  <li>The <b>A-Deck</b> tab has no selector: the a-deck of each numbered system is shown with its basin in the title.</li>
+</ul>
+<h3>MME</h3>
+<ul>
+  <li>Every 6 hours, the simple mean of latitude, longitude, MSW and MSLP of the members present at that time (at least 2 members).</li>
+  <li>A model whose run is not out is used from its earlier run (up to 24 h older), from the matching time, and labelled with that run.</li>
+  <li>Written as <code>MMM_track.txt</code> in IMD's MME text format.</li>
+</ul>
+<h3>Products, updates and archive</h3>
+<p>Combined track/MSW/MSLP figure, model tracks, MSW and MSLP of all models, MME track and MSW, MME MSLP with a 6-hourly table, landfall table. Six updates a day: 10:30, 13:30, 14:30, 22:30, 01:30 and 02:30 IST (05, 08, 09, 17, 20, 21 UTC). Last 15 days (30 runs) kept.</p>
+</section>
+
+<!-- ======================================================= -->
+<section id="ens"><h2>5. ECMWF ensemble cyclone tracks <a class="top" href="#top">↑ top</a></h2>
+<ul>
+  <li>Data: ECMWF's tropical-cyclone track files (BUFR) from ECMWF open data, for the ensemble (50 perturbed members + control) and HRES. Resolution of the IFS ensemble: ~9 km.</li>
+  <li>For each member, the track of the system is the basin track passing closest to the reference position (within 4°) during the first 72 h.</li>
+  <li>Ensemble mean track, MSW and MSLP: mean of the members tracking the system at each time, shown where at least 10 members remain. Plumes show the 10–90 percentile band.</li>
+  <li><b>Strike probability</b>: share of the 51 tracks whose centre passes within 120 km of a point at any time in the forecast (tracks interpolated hourly).</li>
+  <li><b>Run comparison</b>: the last six runs of the selected basin side by side (peak, landfall time and place, members making landfall), also saved as a PNG for each basin.</li>
+  <li>Run separately for the Arabian Sea and the Bay of Bengal; choose the basin with the drop-down (see <a href="#basins">the basin selector</a>).</li>
+  <li>New runs appear at about 13:30 IST (00 UTC run) and 01:30 IST (12 UTC run). Last 15 days kept.</li>
+</ul>
+</section>
+
+<!-- ======================================================= -->
+<section id="adeck"><h2>6. A-Deck: JTWC model tracks <a class="top" href="#top">↑ top</a></h2>
+<ul>
+  <li>Source: the open a-deck files of the UCAR RAL Tropical Cyclone Guidance Project. An a-deck exists only after JTWC numbers the system (e.g. 02B, file <code>aio02YYYY.dat</code>).</li>
+  <li>Plotted: NAVGEM (NGX), UKMO (UKM), CMC, and the GEFS (AEMN), Canadian (CEMN) and Navy (NEMN) ensemble means, each with its own centre's tracker.</li>
+  <li>Made from each basin's MME run, so systems in both basins appear, each titled with its basin.</li>
+  <li>Run used: the latest a-deck run with at least three deterministic models. NAVGEM from here is also an MME member; the others are for comparison only.</li>
+  <li>Updated with every MME update; last 15 days kept; track files downloadable.</li>
+</ul>
+</section>
+
+<!-- ======================================================= -->
+<section id="district"><h2>7. MME District Rainfall Forecast <a class="top" href="#top">↑ top</a></h2>
+<div class="tbl"><table>
+<tr><th>Model (centre)</th><th>Grid used</th><th>Days</th><th>Rainfall field</th><th>Data source</th><th>Usually ready</th></tr>
+<tr><td>ECMWF IFS</td><td>0.25°</td><td>1–10</td><td>Total precipitation from IC</td><td>ECMWF open data</td><td>~7–8 h after IC</td></tr>
+<tr><td>ECMWF AIFS (AI model)</td><td>0.25°</td><td>1–10</td><td>Total precipitation, 6-hourly</td><td>ECMWF open data</td><td>~7 h</td></tr>
+<tr><td>NCEP GFS</td><td>0.25°</td><td>1–10</td><td>APCP from IC</td><td>NOAA open data (AWS), NOMADS backup</td><td>~4 h</td></tr>
+<tr><td>NOAA AIGFS (AI model)</td><td>0.25°</td><td>1–10</td><td>APCP from IC, 6-hourly</td><td>NOAA open data (AWS)</td><td>~4–5 h</td></tr>
+<tr><td>DWD ICON</td><td>~13 km native (icosahedral)</td><td>1–7</td><td>TOT_PREC from IC</td><td>DWD open data (kept ~24 h)</td><td>~4 h</td></tr>
+<tr><td>CMC GDPS</td><td>0.15° (~15 km)</td><td>1–10</td><td>24-h and run-total precipitation</td><td>MSC Datamart</td><td>~4–5 h</td></tr>
+<tr><td>Météo-France ARPEGE</td><td>0.25°</td><td>1–4</td><td>Total precipitation from IC</td><td>Météo-France open data</td><td>~4–5 h</td></tr>
+<tr><td>IMD GFS</td><td>0.125° (model ~12 km)</td><td>1–5</td><td>3-hourly rainfall buckets</td><td>IMD NWP SFTP server</td><td>variable</td></tr>
+<tr><td>NCUM-G (NCMRWF)</td><td>0.18° × 0.12° (model ~12 km)</td><td>1–10</td><td>Hourly rainfall</td><td>IMD NWP SFTP server</td><td>variable</td></tr>
+<tr><td>NCUM-R (NCMRWF)</td><td>~4 km (regional model)</td><td>1–3</td><td>Rainfall from IC</td><td>IMD NWP SFTP server</td><td>variable</td></tr>
+</table></div>
+<h3>District value</h3>
+<ul>
+  <li>For each model, district and day: the <b>highest grid-point rainfall inside the district</b> (742 districts). The grid point nearest the district centre is always included, so very small districts also get a value.</li>
+  <li>A district maximum keeps a localised heavy spell visible in a large district; it reads closer to the heaviest station report than to the district average.</li>
+  <li>Values are raw model rainfall in mm; no bias correction.</li>
+</ul>
+<h3>MME mean, median and chance</h3>
+<ul>
+  <li><b>MME (mean)</b>: simple average of the models' district values, all with equal weight.</li>
+  <li><b>MME median</b>: the middle value of the models (for an even number, the mean of the two middle values); a single very wet or very dry model cannot pull it.</li>
+  <li><b>Chance ≥ category</b>: share of the models whose district value reaches the category's lower limit (e.g. 7 of 10 models ≥ 64.5 mm = 70%). Not calibrated against observations.</li>
+  <li>On days a model does not reach (ICON after Day 7, ARPEGE after Day 4, IMD GFS after Day 5, NCUM-R after Day 3), the MME uses the remaining models; the tooltip shows how many.</li>
+</ul>
+<h3>Late models</h3>
+<p>Every run also stores its rainfall for the next run's day windows (shifted by 12 h). If a model's run for the current IC is not yet out, the page uses these values from its previous run, for exactly the same 24 hours, includes them in the MME and labels the model e.g. “ECMWF IFS (12Z)”. They are replaced automatically when the new run arrives.</p>
+<h3>Updates and archive</h3>
+<p>Checked every 30 minutes, 08:40–16:10 and 20:40–04:10 IST, plus the six main updates; each model is added as soon as it is published. Last 7 days (14 runs) kept.</p>
+</section>
+
+<!-- ======================================================= -->
+<section id="ensdist"><h2>8. Ensemble District R/F Probability <a class="top" href="#top">↑ top</a></h2>
+<div class="tbl"><table>
+<tr><th>Ensemble (centre)</th><th>Members</th><th>Grid used</th><th>Days</th><th>Rainfall field</th><th>Data source</th><th>Usually ready</th></tr>
+<tr><td>ECMWF ENS</td><td>50 perturbed (control not in open data)</td><td>0.25°</td><td>1–10</td><td>Total precipitation from IC</td><td>ECMWF open data</td><td>~7–8 h after IC</td></tr>
+<tr><td>GEFS (NOAA)</td><td>31 (control + 30)</td><td>0.25°</td><td>1–10</td><td>6-hourly APCP buckets</td><td>NOAA open data (AWS)</td><td>~5 h</td></tr>
+<tr><td>GEPS (ECCC, Canada)</td><td>21 (control + 20)</td><td>0.5°</td><td>1–10</td><td>APCP from IC</td><td>MSC Datamart</td><td>~5 h</td></tr>
+</table></div>
+<ul>
+  <li>Each member's district value is computed exactly as in section 7 (highest grid-point rainfall in the district).</li>
+  <li><b>Pooling</b>: the selected ensembles are pooled member by member; every member counts equally. With all three on, ECMWF weighs 49%, GEFS 30% and GEPS 21%; the pooled chance is the member-weighted average of the three chances.</li>
+  <li><b>Chance ≥ category</b> = members at or above the category's lower limit ÷ members selected. Raw ensemble frequency, not calibrated.</li>
+  <li><b>Members' rainfall</b>: Min, 10th, 25th, 50th (median), 75th, 90th percentile and Max of the members' district values (linear interpolation between members), and the ensemble mean.</li>
+  <li><b>Example</b>, Guntur, Day 1, 00 UTC 03 Nov, ≥ 64.5 mm: ECMWF 50/50, GEFS 26/31, GEPS 18/21 → 94/102 = 92%.</li>
+  <li>An ensemble not yet published for a run is shown as “(not yet)” and added when it arrives; runs are never mixed. Last 7 days kept.</li>
+</ul>
+</section>
+
+<!-- ======================================================= -->
+<section id="subdiv"><h2>9. Subdivisional Forecast: rainfall, Tmax, Tmin <a class="top" href="#top">↑ top</a></h2>
+<p>Three tabs, <b>Rainfall</b>, <b>Maximum Temperature</b> and <b>Minimum Temperature</b>, for the 36 IMD meteorological subdivisions. Each tab has a map coloured by the MME and a table of all subdivisions with the MME and every model. Hover over or tap a subdivision on the map to see each model's value; the table can be downloaded as CSV and the map as PNG. Direct links: <a href="index.html#sub-rain" target="_top">#sub-rain</a>, <a href="index.html#sub-tmax" target="_top">#sub-tmax</a>, <a href="index.html#sub-tmin" target="_top">#sub-tmin</a>.</p>
+<h3>Subdivision value</h3>
+<ul>
+  <li>The grid points of a subdivision are those of its districts (as in section 7: points inside each district plus the one nearest its centre). Subdivision of each district as in IMD's map.</li>
+  <li><b>Rainfall</b>: the <b>highest</b> 24-h rainfall at any grid point in the subdivision, for each model and Day 1–10. It is taken from the same district values as the MME District Rainfall tab (the highest of the subdivision's districts), so the ten models and the day windows are the same.</li>
+  <li><b>Maximum temperature</b> of a date: the <b>highest</b> 2-m temperature at any grid point in the subdivision during 00–12 UTC (05:30–17:30 IST).</li>
+  <li><b>Minimum temperature</b> of a date: the <b>lowest</b> 2-m temperature at any grid point in the subdivision from 12 UTC of the previous day to 03 UTC (17:30–08:30 IST), IMD's minimum-temperature period.</li>
+  <li><b>MME</b>: simple mean of these model values, equal weight, using the models that reach the day.</li>
+  <li>Temperature dates: a 00 UTC run gives Tmax from the IC date and Tmin from the next date; a 12 UTC run gives both from the next date. Values are raw model output in °C; no bias or height correction.</li>
+</ul>
+<h3>Models for temperature</h3>
+<div class="tbl"><table>
+<tr><th>Model</th><th>Grid</th><th>Temperature field used</th><th>Reaches</th></tr>
+<tr><td>ECMWF IFS</td><td>0.25°</td><td>3-hourly max/min 2-m temperature to +144 h, 6-hourly after</td><td>+240 h</td></tr>
+<tr><td>ECMWF AIFS (AI model)</td><td>0.25°</td><td>2-m temperature every 6 h</td><td>+240 h</td></tr>
+<tr><td>NCEP GFS</td><td>0.25°</td><td>TMAX / TMIN, 3-hourly to +120 h, 6-hourly after</td><td>+240 h</td></tr>
+<tr><td>NOAA AIGFS (AI model)</td><td>0.25°</td><td>2-m temperature every 6 h</td><td>+240 h</td></tr>
+<tr><td>DWD ICON</td><td>~13 km</td><td>6-hourly TMAX_2M / TMIN_2M</td><td>+180 h</td></tr>
+<tr><td>CMC GDPS</td><td>0.15°</td><td>2-m temperature every 3 h</td><td>+240 h</td></tr>
+<tr><td>Météo-France ARPEGE</td><td>0.25°</td><td>2-m temperature every hour</td><td>+102 h</td></tr>
+</table></div>
+<ul>
+  <li>IMD GFS, NCUM-G and NCUM-R are in the Rainfall tab only: IMD's server folder for this site holds their rainfall files, not temperature.</li>
+  <li>IFS, GFS and ICON give the true maximum and minimum. The others give temperature at fixed hours, so their maximum can be 1–2 °C low (most for AIFS and AIGFS, every 6 h).</li>
+  <li><b>Hill subdivisions</b>: the lowest value comes from the highest grid points, so the minimum for Jammu &amp; Kashmir–Ladakh, Himachal Pradesh, Uttarakhand, Arunachal Pradesh and Sub-Himalayan West Bengal &amp; Sikkim is far below the station minima (often −15 to −30 °C). Use these subdivisions' Tmin for trends between days and models, not as station values.</li>
+</ul>
+<h3>Updates and archive</h3>
+<p>Temperature is checked every 30 minutes with the district rainfall; each model is added as soon as its run is out. Rainfall follows the district rainfall files. Last 7 days (14 runs) kept.</p>
+</section>
+
+<!-- ======================================================= -->
+<section id="verif"><h2>10. Verification <a class="top" href="#top">↑ top</a></h2>
+<h3>Observed rainfall: two sources</h3>
+<ul>
+  <li><b>IMD Gridded:</b> IMD real-time gridded daily rainfall at 0.25° (IMD Pune), downloaded openly each day; provisional, so the last three days are re-fetched as IMD revises them. The district value is the <b>maximum</b> or the <b>average</b> of the grid points inside the district.</li>
+  <li><b>IMD DRMS:</b> the gauge-based <b>district-average</b> rainfall from IMD's iRAINS District Rainfall Monitoring Scheme, via its district API (matched by district code, so matching is exact).</li>
+  <li>The rainfall of a date is the 24 h ending 08:30 IST (03 UTC) of the next day, the IMD convention.</li>
+  <li>The Verification tab has two dropdowns: <b>Observed</b> (IMD Gridded or IMD DRMS) and <b>Forecast value</b> (district maximum or district average). DRMS, being a district average, is compared with the forecast district average.</li>
+</ul>
+<h3>Forecasts compared</h3>
+<ul>
+  <li>Each model's forecast is matched to the observation by <b>district code</b> and cut to the same 08:30–08:30 IST window; the forecast district value is the <b>maximum</b> or the <b>average</b> of the grid points, to match the chosen observed value. For 6-hourly models (ECMWF AIFS, NOAA AIGFS) the totals at 03/15 UTC are interpolated in time.</li>
+  <li>Day 1: 12 UTC run of the day before (the run available at 08:30 IST) or 00 UTC run of the same day; Day 2 and Day 3 from runs one and two days earlier.</li>
+  <li>MME mean and median are formed from the models available for that window.</li>
+</ul>
+<h3>Scores (for the chosen threshold: ≥ 64.5, ≥ 115.6 or ≥ 204.5 mm)</h3>
+<div class="tbl"><table>
+<tr><th>Term</th><th>Meaning</th><th>Perfect</th></tr>
+<tr><td>Hit</td><td>Observed and forecast both at or above the threshold</td><td>—</td></tr>
+<tr><td>Miss</td><td>Observed only</td><td>0</td></tr>
+<tr><td>False alarm</td><td>Forecast only</td><td>0</td></tr>
+<tr><td>POD</td><td>hits ÷ (hits + misses)</td><td>1</td></tr>
+<tr><td>FAR</td><td>false alarms ÷ (hits + false alarms)</td><td>0</td></tr>
+<tr><td>CSI</td><td>hits ÷ (hits + misses + false alarms)</td><td>1</td></tr>
+<tr><td>Bias</td><td>(hits + false alarms) ÷ (hits + misses); above 1 = over-forecasting</td><td>1</td></tr>
+</table></div>
+<p>Districts without observed data are left out.</p>
+<h3>Permanent archive: monthly and seasonal verification</h3>
+<ul>
+  <li>Every observed day is stored for good in an archive (a separate branch, <code>verif-archive</code>, of the site's repository, also copied to the site as <code>verif/archive/</code>). Each day's file holds the observed district values and every model's district values for the six forecasts of that day (Day 1, 2 and 3 from the 12 UTC and the 00 UTC runs).</li>
+  <li>On the Verification tab, <b>Scores over</b> adds up the scores for: the selected day, the last 7 or 30 days, any month, any IMD season (winter Jan–Feb, pre-monsoon Mar–May, monsoon Jun–Sep, post-monsoon Oct–Dec), or the whole archive.</li>
+  <li><b>Download all daily scores (CSV)</b> gives one row per day, forecast (Day and run), model or MME, and threshold, with hits, misses, false alarms and correct negatives, ready for a spreadsheet: add up the counts over any period and compute POD, FAR, CSI and bias from the totals.</li>
+  <li>The archive begins with the observed day 01 Nov 2026; forecasts are in it from the 00 UTC 02 Nov run onwards.</li>
+</ul>
+</section>
+
+<!-- ======================================================= -->
+<section id="schedule"><h2>11. Update times and archives <a class="top" href="#top">↑ top</a></h2>
+<div class="tbl"><table>
+<tr><th>Product</th><th>Updated (IST)</th><th>Archive</th></tr>
+<tr><td>T-phi grams</td><td>07:30 · 09:00 · 19:30 · 21:00</td><td>Rolling, all ascents</td></tr>
+<tr><td>Station Indices (7 days)</td><td>With the T-phi grams</td><td>10 days per station</td></tr>
+<tr><td>Synoptic Chart Analysis</td><td>With the T-phi grams (observations since the last run; ECMWF analysis as soon as published, first guess before that)</td><td>Whole globe 10 days, India region 45 days; ECMWF fields: world 7 days, India 45 days; IMD RS/RW plotted values kept for good</td></tr>
+<tr><td>IMD MME and A-Deck (both basins)</td><td>10:30 · 13:30 · 14:30 · 22:30 · 01:30 · 02:30</td><td>15 days</td></tr>
+<tr><td>ECMWF ENS cyclone tracks (both basins)</td><td>~13:30 (00 UTC run) · ~01:30 (12 UTC run)</td><td>15 days</td></tr>
+<tr><td>MME District Rainfall</td><td>Every 30 min, 08:40–16:10 and 20:40–04:10, as models arrive</td><td>7 days (14 runs)</td></tr>
+<tr><td>Ensemble District R/F Probability</td><td>Every 30 min, as ensembles arrive</td><td>7 days (14 runs)</td></tr>
+<tr><td>Subdivisional Forecast</td><td>Every 30 min, as models arrive (rainfall with the district rainfall)</td><td>7 days (14 runs)</td></tr>
+<tr><td>Verification</td><td>With each update; yesterday's rainfall usually by the next morning</td><td>10 observed days</td></tr>
+</table></div>
+<p class="note">Pages refresh themselves every few minutes while open. If a page looks out of date on a phone, close the tab and open the link again.</p>
+</section>
+
+<!-- ======================================================= -->
+<section id="sources"><h2>12. Data sources and acknowledgements <a class="top" href="#top">↑ top</a></h2>
+<ul>
+  <li><b>WMO Global Telecommunication System via NOAA's NWS Telecommunication Gateway</b> (tgftp.nws.noaa.gov): radiosonde, pilot balloon, SYNOP, ship, buoy, aircraft and METAR reports for the Synoptic Chart Analysis tab; BUFR decoded with ECMWF ecCodes (Apache 2.0); METAR station positions from NOAA's Aviation Weather Center.</li>
+  <li><b>WMO Information System</b>: SYNOP reports from IMD's WIS2 node and from the GTS (through Ogimet) for the India SYNOP list; METARs from NOAA's Aviation Weather Center; station positions from NOAA's station list (isd-history); WMO weather symbols drawn with the MetPy symbol font.</li>
+  <li><b>IMD</b>: CLIMS RS/RW data (T-phi grams, indices and the Synoptic Chart Analysis); map outlines from Natural Earth (India's view of borders); NWP Division SFTP server (IMD GFS, NCUM-G and NCUM-R fields and rainfall, cut to the region); IMD Pune real-time gridded rainfall; iRAINS District Rainfall Monitoring Scheme API (gauge-based district rainfall).</li>
+  <li><b>ECMWF</b> open data (CC BY 4.0): IFS, AIFS, ENS rainfall, IFS and AIFS 2-m temperature, tropical-cyclone tracks, and the IFS analysis (and first-guess) fields of the Synoptic Chart Analysis.</li>
+  <li><b>NOAA/NCEP</b>: GFS, AIGFS and GEFS rainfall; GFS and AIGFS 2-m temperature (NOAA Open Data Dissemination on AWS; NOMADS).</li>
+  <li><b>Environment and Climate Change Canada</b>: GDPS and GEPS (MSC Datamart, open data licence).</li>
+  <li><b>DWD</b> (ICON) and <b>Météo-France</b> (ARPEGE) open data.</li>
+  <li><b>JTWC / UCAR RAL</b>: open a-deck model tracks.</li>
+  <li>District boundaries: IMD DRMS district map (742 districts, with IMD district codes); IMD meteorological subdivisions (36).</li>
+  <li>Computing and hosting: GitHub Actions and GitHub Pages (free).</li>
+</ul>
+<p>Questions and suggestions: <a href="mailto:krishhindustan@gmail.com">krishhindustan@gmail.com</a></p>
+</section>
+
+<footer>These products are automated guidance for forecasters and are not official IMD forecasts. Read them with IMD's official forecasts and warnings.</footer>
+</div>
+<script>
+// Inside the site's main page on a phone: make the frame as tall as this page, so there is only one scroll
+(function(){
+  let f=null; try{ f=window.frameElement; }catch(e){}
+  if (!f) return;
+  function fit(){
+    if (innerWidth>700){ if (f.dataset.fit){ f.style.height=f.dataset.h0; f.style.minHeight=f.dataset.m0; delete f.dataset.fit; } return; }
+    if (!f.dataset.fit){ f.dataset.fit='1'; f.dataset.h0=f.style.height; f.dataset.m0=f.style.minHeight; }
+    const h=document.documentElement.scrollHeight;
+    if (!(Math.abs(parseFloat(f.style.height)-h)<=2)){ f.style.minHeight='0'; f.style.height=h+'px'; }
+  }
+  addEventListener('resize',fit); if (window.ResizeObserver) new ResizeObserver(fit).observe(document.body); fit();
+})();
+</script>
+</body>
+</html>
