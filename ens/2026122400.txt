@@ -1,0 +1,7 @@
+VIDP VISIBILITY FORECAST  RUN 240000Z Dec 2026  (ensemble(obs 33% + gfs 33% + ecmwf 33%))
+Obs at init: 100 m
+IMD AQ bulletin 2026-12-23 (obs CPCB AQI 3): 22/12 Very Poor, 23/12 Very Poor, 24/12 Very Poor, 25/12 Very Poor, 26/12 Poor; outlook Poor to Very Poor; no observed PM2.5 at run time
+NIGHT OUTLOOK (23:30-11:30 IST) - probability that the night's MINIMUM visibility is:
+         Night  0-50 m   <200 m   <500 m  <1 km    Min vis (10-90%)   Hrs<200 Hrs0-50  Level
+     24/25 Dec     15%      18%      68%    97%        270 (62-771)       1.2     0.6  MODERATE FOG RISK (<500 m)
+     25/26 Dec      2%       2%       4%    69%       721 (261-996)       0.7     0.3  FOG RISK (<1 km)
