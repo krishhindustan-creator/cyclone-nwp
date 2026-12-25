@@ -1,6 +1,12 @@
 {
  "det": [
   {
+   "ic": "2026122412",
+   "png": false,
+   "txt": true,
+   "v": "db241bf0"
+  },
+  {
    "ic": "2026122400",
    "png": true,
    "txt": false,
