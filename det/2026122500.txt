@@ -6,21 +6,20 @@ Probability that the night's minimum visibility falls in each class:
   Dense fog or worse (<200 m)         18 %   (alert at 25 %)
   Moderate fog or worse (<500 m)      30 %   (alert at 40 %)
   Any fog (<1000 m)                   73 %   (alert at 65 %)  ALERT
-Ensemble night minimum: 171 m (10-90 %: 158-188 m); model Tmin 15.1 C
-00Z: T 15.0 C, Td 14.0 C, wind 1.54 m/s, vis 1300.0 m, PM2.5 128.8 ug/m3; 950 hPa T 19.31 / Td 13.46 C; night so far 1300.0 m
-Note: PM2.5 at 00Z missing: climatology used
+Ensemble night minimum: 175 m (10-90 %: 161-193 m); model Tmin 15.1 C
+00Z: T 15.0 C, Td 14.0 C, wind 1.54 m/s, vis 1300.0 m, PM2.5 125.0 ug/m3; 950 hPa T 19.31 / Td 13.46 C; night so far 1300.0 m
 
 Hourly (control run / ensemble median visibility):
-  25 Dec 18Z  T  15.9  Td  15.7  vis    636 m /    636 m
-  25 Dec 19Z  T  15.7  Td  15.6  vis    651 m /    651 m
-  25 Dec 20Z  T  15.5  Td  15.5  vis    230 m /    230 m
-  25 Dec 21Z  T  15.4  Td  15.4  vis    185 m /    185 m
-  25 Dec 22Z  T  15.4  Td  15.4  vis    179 m /    179 m
-  25 Dec 23Z  T  15.3  Td  15.3  vis    181 m /    181 m
-  26 Dec 00Z  T  15.2  Td  15.2  vis    177 m /    178 m
-  26 Dec 01Z  T  15.1  Td  15.1  vis    175 m /    175 m
-  26 Dec 02Z  T  15.1  Td  15.1  vis    175 m /    175 m
-  26 Dec 03Z  T  15.1  Td  15.1  vis    171 m /    171 m
-  26 Dec 04Z  T  15.4  Td  15.2  vis    648 m /    648 m
-  26 Dec 05Z  T  16.9  Td  15.2  vis   1024 m /   1024 m
-  26 Dec 06Z  T  19.2  Td  15.3  vis   1439 m /   1439 m
+  25 Dec 18Z  T  15.9  Td  15.7  vis    652 m /    652 m
+  25 Dec 19Z  T  15.7  Td  15.6  vis    668 m /    668 m
+  25 Dec 20Z  T  15.5  Td  15.5  vis    235 m /    235 m
+  25 Dec 21Z  T  15.4  Td  15.4  vis    190 m /    190 m
+  25 Dec 22Z  T  15.4  Td  15.4  vis    183 m /    183 m
+  25 Dec 23Z  T  15.3  Td  15.3  vis    185 m /    185 m
+  26 Dec 00Z  T  15.2  Td  15.2  vis    182 m /    182 m
+  26 Dec 01Z  T  15.1  Td  15.1  vis    179 m /    179 m
+  26 Dec 02Z  T  15.1  Td  15.1  vis    179 m /    179 m
+  26 Dec 03Z  T  15.1  Td  15.1  vis    175 m /    175 m
+  26 Dec 04Z  T  15.4  Td  15.2  vis    667 m /    667 m
+  26 Dec 05Z  T  16.9  Td  15.2  vis   1053 m /   1053 m
+  26 Dec 06Z  T  19.2  Td  15.3  vis   1479 m /   1479 m
