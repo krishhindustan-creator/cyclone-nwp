@@ -7,22 +7,22 @@ Probability that the night's minimum visibility falls in each class:
   Moderate fog or worse (<500 m)      83 %   (alert at 40 %)  ALERT
   Any fog (<1000 m)                   99 %   (alert at 50 %)  ALERT
 Most likely: Very dense fog (0-50 m) (37 %)
-Ensemble night minimum: 212 m (10-90 %: 135-635 m); model Tmin 12.5 C
+Ensemble night minimum: 212 m (10-90 %: 135-634 m); model Tmin 12.5 C
 12Z: T 20.0 C, Td 12.0 C, wind 2.57 m/s, vis 2100 m, PM2.5 113 ug/m3; 950 hPa T 19.96 / Td 11.28 C, 925 hPa wind 6.7 m/s; last night min 50.0 m
-Phase 2 column model (40 levels, TKE, full 12Z sounding): le50 14 %, lt200 21 %, lt500 63 %, lt1000 97 %; night min 892 m, no fog layer in the control run
+Phase 2 column model (40 levels, TKE, full 12Z sounding): le50 14 %, lt200 21 %, lt500 63 %, lt1000 97 %; night min 891 m, no fog layer in the control run
 Note: PM2.5 at 12Z missing: climatology used
 
 Hourly (control run / ensemble median visibility):
-  24 Dec 18Z  T  13.6  Td  12.6  vis    706 m /    706 m
-  24 Dec 19Z  T  13.3  Td  12.6  vis    671 m /    671 m
-  24 Dec 20Z  T  13.0  Td  12.6  vis    595 m /    595 m
-  24 Dec 21Z  T  12.9  Td  12.6  vis    611 m /    611 m
+  24 Dec 18Z  T  13.6  Td  12.6  vis    705 m /    705 m
+  24 Dec 19Z  T  13.3  Td  12.6  vis    670 m /    670 m
+  24 Dec 20Z  T  13.0  Td  12.6  vis    594 m /    594 m
+  24 Dec 21Z  T  12.9  Td  12.6  vis    610 m /    610 m
   24 Dec 22Z  T  12.7  Td  12.6  vis    645 m /    645 m
   24 Dec 23Z  T  12.6  Td  12.6  vis    399 m /    399 m
   25 Dec 00Z  T  12.6  Td  12.6  vis    274 m /    274 m
   25 Dec 01Z  T  12.6  Td  12.6  vis    237 m /    237 m
   25 Dec 02Z  T  12.5  Td  12.5  vis    212 m /    212 m
   25 Dec 03Z  T  12.5  Td  12.5  vis    220 m /    220 m
-  25 Dec 04Z  T  13.1  Td  12.6  vis    591 m /    591 m
+  25 Dec 04Z  T  13.1  Td  12.6  vis    590 m /    590 m
   25 Dec 05Z  T  14.9  Td  12.7  vis    958 m /    958 m
-  25 Dec 06Z  T  17.5  Td  12.8  vis   1285 m /   1285 m
+  25 Dec 06Z  T  17.5  Td  12.8  vis   1284 m /   1284 m
