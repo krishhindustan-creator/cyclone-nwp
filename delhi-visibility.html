@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Delhi IGI Visibility</title>
+<style>
+  :root{--bg:#f4f6f8;--panel:#fff;--ink:#14202b;--mute:#586573;--line:#d3dae1;--accent:#0b5cad}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .wrap{max-width:1500px;margin:0 auto;padding:16px}
+  .vtabs{display:flex;margin:0 0 10px;border-bottom:2px solid var(--accent);overflow-x:auto}
+  .vtabs button{flex:0 0 auto;border:1px solid var(--line);border-bottom:0;background:var(--panel);color:var(--ink);font:inherit;font-weight:600;padding:8px 16px;border-radius:8px 8px 0 0;cursor:pointer;margin-right:4px}
+  .vtabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .icbar{background:var(--accent);color:#fff;border-radius:8px;padding:10px 14px;margin:0 0 10px}
+  .ic{font-size:1.15rem;font-weight:700}.icsub{font-size:.84rem;opacity:.93;margin-top:2px}
+  .bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:.9rem}
+  .bar select,.bar button,.tools a{font:inherit;padding:6px 10px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);max-width:100%;text-decoration:none}
+  .bar button{cursor:pointer}.bar button:disabled{opacity:.4;cursor:default}
+  button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #f5a623;outline-offset:2px}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+  .p{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px;min-width:0}
+  h2{font-size:1rem;margin:0 0 8px}h2.arc{margin:20px 0 8px;font-size:1.1rem}
+  .p img{display:block;width:100%;max-width:1100px;margin:0 auto;height:auto;background:#fff}
+  pre{margin:0;overflow-x:auto;font:12.5px/1.45 ui-monospace,Consolas,Menlo,monospace}
+  .none{color:var(--mute);padding:24px 8px;text-align:center}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;font-size:.85rem}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+  .card{font:inherit;color:inherit;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px;cursor:pointer}
+  .card[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+  .card img,.card .ph{display:flex;width:100%;height:150px;object-fit:contain;background:#fff;border-radius:4px;align-items:center;justify-content:center;color:var(--mute);font-size:.85rem}
+  .card b{display:block;margin-top:6px;font-size:.92rem}.card small{color:var(--mute)}
+  .note{color:var(--mute);font-size:.8rem;margin-top:14px;max-width:90ch}
+  @media (max-width:700px){.wrap{padding:8px}.vtabs button{padding:7px 11px;font-size:.9rem}pre{font-size:10.5px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card img,.card .ph{height:110px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <nav class="vtabs" role="group" aria-label="Visibility model">
+    <button data-k="det">Deterministic Model</button><button data-k="ens">Ensemble Model</button>
+  </nav>
+  <div class="icbar"><div class="ic" id="ic">Delhi IGI Airport (VIDP)</div><div class="icsub" id="sub"></div></div>
+  <div class="bar"><button id="older">◀ Older</button><select id="run" aria-label="Run"></select><button id="newer">Newer ▶</button><span id="info"></span></div>
+  <div class="grid">
+    <section class="p"><h2 id="ct"></h2><div id="chart"></div></section>
+    <section class="p"><h2>Bulletin</h2><div id="bul"></div></section>
+  </div>
+  <h2 class="arc" id="at"></h2>
+  <div class="bar"><select id="month" aria-label="Archive month"></select></div>
+  <div class="cards" id="cards"></div>
+  <p class="note">Experimental model guidance for Palam / IGI Airport (VIDP), not an official IMD forecast. Run times are UTC (Z); 00Z = 05:30 IST, 12Z = 17:30 IST. Fog classes by visibility: very dense 0–50 m, dense &lt;200 m, moderate &lt;500 m, fog &lt;1000 m.</p>
+</div>
+<script>
+(function(){
+  // Charts and bulletins live on the branch vis-archive (written by vis_publish.py). They are read from there
+  // directly, so a new run shows without waiting for the site to be rebuilt.
+  const BASE='https://raw.githubusercontent.com/krishhindustan-creator/cyclone-nwp/vis-archive/';
+  const M={det:{gram:'RMC Gram',sub:'Independent physics model for the coming night, driven by observations only (no NWP input)'},
+           ens:{gram:'RMC ENSGram',sub:'Ensemble (blend) of observation-based, GFS and ECMWF visibility models, to T+72 h'}};
+  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  const g=id=>document.getElementById(id), el=(t,p)=>Object.assign(document.createElement(t),p||{});
+  let IDX=null, k='det', runs=[], cur=0, seq=0;
+  const label=ic=>`${+ic.slice(6,8)} ${MON[+ic.slice(4,6)-1]} ${ic.slice(0,4)}, ${ic.slice(8)}Z`;
+  const mlabel=m=>`${MON[+m.slice(4)-1]} ${m.slice(0,4)}`;
+  const url=(r,x)=>`${BASE}${k}/${r.ic}.${x}?v=${encodeURIComponent(r.v||'')}`;
+  const none=t=>el('div',{className:'none',textContent:t});
+  function show(i){
+    cur=i; const r=runs[i], n=++seq; g('run').value=r.ic;
+    g('older').disabled=i>=runs.length-1; g('newer').disabled=i<=0;
+    g('ic').textContent=`Delhi IGI Airport (VIDP) · run ${label(r.ic)}`;
+    if(r.png){const a=el('a',{href:url(r,'png'),target:'_blank',rel:'noopener'});
+      a.append(el('img',{src:url(r,'png'),alt:`${M[k].gram}, run ${label(r.ic)}`})); g('chart').replaceChildren(a)}
+    else g('chart').replaceChildren(none(`The ${M[k].gram} of this run is not in the archive.`));
+    if(r.txt){g('bul').replaceChildren(none('Loading…'));
+      fetch(url(r,'txt')).then(x=>{if(!x.ok)throw 0;return x.text()}).then(t=>{if(n!==seq)return;
+        const d=el('div',{className:'tools'}); d.append(el('a',{href:url(r,'txt'),target:'_blank',rel:'noopener',textContent:'Open as text'}));
+        g('bul').replaceChildren(el('pre',{textContent:t}),d)})
+      .catch(()=>{if(n===seq)g('bul').replaceChildren(none('The bulletin could not be loaded. Try again.'))})}
+    else g('bul').replaceChildren(none('The bulletin of this run is not in the archive.'));
+    document.querySelectorAll('.card').forEach(c=>c.setAttribute('aria-pressed',c.dataset.ic===r.ic));
+  }
+  function cards(){
+    const m=g('month').value;
+    g('cards').replaceChildren(...runs.filter(r=>r.ic.startsWith(m)).map(r=>{
+      const c=el('button',{className:'card'}); c.dataset.ic=r.ic; c.setAttribute('aria-pressed',runs[cur]&&runs[cur].ic===r.ic);
+      c.append(r.png?el('img',{loading:'lazy',src:url(r,'png'),alt:''}):el('span',{className:'ph',textContent:'Bulletin only'}),
+        el('b',{textContent:label(r.ic)}),el('small',{textContent:[r.png&&'Chart',r.txt&&'Bulletin'].filter(Boolean).join(' + ')}));
+      c.onclick=()=>{show(runs.indexOf(r));window.scrollTo({top:0,behavior:'smooth'})}; return c}));
+  }
+  function draw(){
+    document.querySelectorAll('.vtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+    g('sub').textContent=M[k].sub; g('ct').textContent=M[k].gram; g('at').textContent=`${M[k].gram} archive`;
+    if(!IDX) return;
+    runs=(IDX[k]||[]).slice().sort((a,b)=>b.ic.localeCompare(a.ic));
+    g('run').replaceChildren(...runs.map(r=>el('option',{value:r.ic,textContent:label(r.ic)})));
+    g('month').replaceChildren(...[...new Set(runs.map(r=>r.ic.slice(0,6)))].map(m=>el('option',{value:m,textContent:mlabel(m)})));
+    g('info').textContent=`${runs.length} run${runs.length===1?'':'s'} in the archive`;
+    if(!runs.length){empty('No runs in the archive yet.');return}
+    show(0); cards();
+  }
+  function empty(t){runs=[];++seq;g('older').disabled=g('newer').disabled=true;g('chart').replaceChildren(none(t));g('bul').replaceChildren(none(t));g('cards').replaceChildren()}
+  function pick(x){k=x; draw(); history.replaceState(null,'','#'+k);
+    try{if(parent!==window&&/^#vis/.test(parent.location.hash))parent.history.replaceState(null,'','#vis-'+k)}catch(e){}}
+  document.querySelectorAll('.vtabs button').forEach(b=>b.onclick=()=>pick(b.dataset.k));
+  g('run').onchange=()=>show(runs.findIndex(r=>r.ic===g('run').value));
+  g('older').onclick=()=>show(cur+1); g('newer').onclick=()=>show(cur-1); g('month').onchange=cards;
+  window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(M[h]&&h!==k)pick(h)});
+  const h=location.hash.slice(1); pick(M[h]?h:'det');
+  fetch(BASE+'index.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{IDX=j;draw()})
+    .catch(()=>empty('The archive could not be loaded. Reload the page to try again.'));
+})();
+</script>
+</body>
+</html>

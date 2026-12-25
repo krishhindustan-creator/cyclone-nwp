@@ -21,6 +21,7 @@ The system downloads forecasts from global and Indian models, turns them into pr
 | MME District Rainfall Forecast | 24-h rainfall for 742 districts, Day 1–10, from 10 models (ECMWF IFS and AIFS, NCEP GFS, NOAA AIGFS, DWD ICON, CMC GDPS, Météo-France ARPEGE, IMD GFS, NCUM-G, NCUM-R): each model, MME mean and median, share of models in each IMD category. |
 | Ensemble District R/F Probability | Chance of each IMD rainfall category per district from 102 pooled members (ECMWF ENS 50, GEFS 31, GEPS 21), plus member percentiles. |
 | Subdivisional Forecast | For IMD's 36 subdivisions: 24-h rainfall, maximum and minimum temperature, Day 1–10; each model and the MME, as a map and a table. |
+| Delhi IGI Visibility | Fog and visibility guidance for Palam / IGI Airport (VIDP), two sub-tabs: Deterministic Model (RMC Gram) and Ensemble Model (RMC ENSGram). Latest chart and bulletin, and the archive of both. |
 | Verification | District forecasts against IMD gridded rainfall (0.25°) and DRMS/iRAINS gauge rainfall: hit/miss maps; POD, FAR, CSI and bias for ≥ 64.5, ≥ 115.6 and ≥ 204.5 mm; scores over any day, month, season or the whole archive. |
 | Track verification | Landfall, track and intensity errors of cyclone forecasts against JTWC and RSMC New Delhi best tracks. |
 | About & technical notes | Full description of data, grids, methods, update times and archives ([docs.html](docs.html)). |
@@ -44,6 +45,7 @@ The system downloads forecasts from global and Indian models, turns them into pr
 | ECMWF ENS cyclone | ~13:30 (00 UTC run), ~01:30 (12 UTC run) | 15 days |
 | District rainfall, probability, subdivisional | Every 30 min, 08:40–16:10 and 20:40–04:10, as models arrive | 7 days (14 runs) |
 | Verification | With each update | Permanent (`verif-archive` branch) |
+| Delhi IGI Visibility | When a run is published with `vis_publish.py` | Permanent (`vis-archive` branch) |
 | T-phi grams (companion repo) | 07:30, 09:00, 19:30, 21:00 | Rolling |
 
 ---
@@ -59,11 +61,12 @@ The system downloads forecasts from global and Indian models, turns them into pr
 | `subdiv_temp_runner.py` | Subdivisional maximum and minimum temperature |
 | `verif_runner.py` | Daily rainfall verification and the permanent archive |
 | `track_verif.py` | Cyclone track, landfall and intensity verification |
+| `vis_publish.py` | Adds one run (chart and bulletin) of a Delhi IGI visibility model to the `vis-archive` branch |
 | `*.html` | Web pages for each tab; `index.html` is the tab container |
 | `india_districts.geojson`, `imd_subdivisions.json` | District boundaries (IMD DRMS, 742 districts) and subdivision membership (36) |
 | `ECMWF_ensemble_colab.py`, `MME_7models_colab.py` | Earlier Google Colab versions, kept for reference |
 
-Branches: `main` (code), `gh-pages` (published site, rebuilt each run), `verif-archive` (observed and forecast district values for every verified day).
+Branches: `main` (code), `gh-pages` (published site, rebuilt each run), `verif-archive` (observed and forecast district values for every verified day), `vis-archive` (Delhi IGI visibility charts and bulletins).
 
 ---
 
