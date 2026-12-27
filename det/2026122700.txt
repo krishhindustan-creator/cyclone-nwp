@@ -1,0 +1,26 @@
+PALAM (VIDP) NIGHT FOG OUTLOOK - independent physics model, 00Z run (no NWP)
+Run 2026-12-27 00Z   Night 18Z 27 Dec - 06Z 28 Dec 2026   (lead 18-30 h; the 12Z run is more reliable)
+
+Probability that the night's minimum visibility falls in each class:
+  Very dense fog (0-50 m)              9 %   (alert at 15 %)
+  Dense fog or worse (<200 m)         13 %   (alert at 25 %)
+  Moderate fog or worse (<500 m)      28 %   (alert at 40 %)
+  Any fog (<1000 m)                   82 %   (alert at 65 %)  ALERT
+Ensemble night minimum: 707 m (10-90 %: 634-759 m); model Tmin 17.7 C
+00Z: T 17.0 C, Td 16.0 C, wind 0.0 m/s, vis 600.0 m, PM2.5 120.59 ug/m3; 950 hPa T 16.05 / Td 14.75 C; night so far 600.0 m
+Note: PM2.5 at 00Z missing: climatology used
+
+Hourly (control run / ensemble median visibility):
+  27 Dec 18Z  T  18.6  Td  17.5  vis    741 m /    741 m
+  27 Dec 19Z  T  18.4  Td  17.4  vis    730 m /    730 m
+  27 Dec 20Z  T  18.2  Td  17.4  vis    709 m /    709 m
+  27 Dec 21Z  T  18.1  Td  17.4  vis    707 m /    707 m
+  27 Dec 22Z  T  18.0  Td  17.3  vis    764 m /    764 m
+  27 Dec 23Z  T  17.9  Td  17.3  vis    797 m /    797 m
+  28 Dec 00Z  T  17.8  Td  17.3  vis    777 m /    777 m
+  28 Dec 01Z  T  17.8  Td  17.2  vis    765 m /    765 m
+  28 Dec 02Z  T  17.7  Td  17.2  vis    769 m /    769 m
+  28 Dec 03Z  T  17.7  Td  17.1  vis    759 m /    759 m
+  28 Dec 04Z  T  18.2  Td  17.1  vis    827 m /    827 m
+  28 Dec 05Z  T  19.4  Td  17.1  vis   1084 m /   1084 m
+  28 Dec 06Z  T  21.2  Td  17.2  vis   1431 m /   1431 m
