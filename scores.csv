@@ -38555,3 +38555,723 @@ date,observed,forecast_value,lead,run,ic,forecast,threshold_mm,hits,misses,false
 2026-12-26,gridded-mean,mean,Day 3,12 UTC run,2026-12-23T12:00,NOAA AIGFS,64.5,5,0,7,730
 2026-12-26,gridded-mean,mean,Day 3,12 UTC run,2026-12-23T12:00,NOAA AIGFS,115.6,0,0,0,742
 2026-12-26,gridded-mean,mean,Day 3,12 UTC run,2026-12-23T12:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,CMC GDPS,64.5,8,9,9,716
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,CMC GDPS,115.6,1,3,6,732
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,CMC GDPS,204.5,0,0,2,740
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,ECMWF AIFS,64.5,0,17,0,725
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,ECMWF AIFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,ECMWF IFS,64.5,0,17,5,720
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,ECMWF IFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,IMD GFS,64.5,3,14,3,722
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,IMD GFS,115.6,1,3,1,737
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,MME mean,64.5,3,14,5,720
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,MME mean,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,MME median,64.5,3,14,4,721
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,MME median,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,Meteo-France ARPEGE,64.5,4,13,5,720
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,Meteo-France ARPEGE,115.6,1,3,2,736
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,NCEP GFS,64.5,2,15,3,722
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,NCEP GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,NCUM-G,64.5,1,16,5,720
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,NCUM-G,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,NCUM-R,64.5,4,13,12,713
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,NCUM-R,115.6,0,4,4,734
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,NOAA AIGFS,64.5,6,11,4,721
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,NOAA AIGFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 1,00 UTC run,2026-12-27T00:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,CMC GDPS,64.5,8,9,10,715
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,CMC GDPS,115.6,1,3,8,730
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,CMC GDPS,204.5,0,0,2,740
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,ECMWF AIFS,64.5,0,17,0,725
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,ECMWF AIFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,ECMWF IFS,64.5,1,16,7,718
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,ECMWF IFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,IMD GFS,64.5,2,15,3,722
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,IMD GFS,115.6,1,3,2,736
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,MME mean,64.5,3,14,5,720
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,MME mean,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,MME median,64.5,2,15,4,721
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,MME median,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,Meteo-France ARPEGE,64.5,3,14,7,718
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,Meteo-France ARPEGE,115.6,1,3,3,735
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,NCEP GFS,64.5,3,14,2,723
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,NCEP GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,NCUM-R,64.5,4,13,12,713
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,NCUM-R,115.6,0,4,6,732
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,NOAA AIGFS,64.5,6,11,4,721
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,NOAA AIGFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 1,12 UTC run,2026-12-26T12:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,CMC GDPS,64.5,5,12,15,710
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,CMC GDPS,115.6,1,3,7,731
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,CMC GDPS,204.5,0,0,3,739
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,ECMWF AIFS,64.5,1,16,4,721
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,ECMWF AIFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,ECMWF IFS,64.5,2,15,5,720
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,ECMWF IFS,115.6,0,4,1,737
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,IMD GFS,64.5,4,13,4,721
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,IMD GFS,115.6,1,3,2,736
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,MME mean,64.5,3,14,5,720
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,MME mean,115.6,0,4,1,737
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,MME median,64.5,3,14,5,720
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,MME median,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,Meteo-France ARPEGE,64.5,5,12,12,713
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,Meteo-France ARPEGE,115.6,1,3,4,734
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,NCEP GFS,64.5,6,11,4,721
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,NCEP GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,NCUM-G,64.5,2,15,7,718
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,NCUM-G,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,NOAA AIGFS,64.5,6,11,3,722
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,NOAA AIGFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 2,00 UTC run,2026-12-26T00:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,CMC GDPS,64.5,8,9,24,701
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,CMC GDPS,115.6,1,3,10,728
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,CMC GDPS,204.5,0,0,5,737
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,ECMWF AIFS,64.5,1,16,3,722
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,ECMWF AIFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,ECMWF IFS,64.5,1,16,4,721
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,ECMWF IFS,115.6,0,4,2,736
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,IMD GFS,64.5,5,12,5,720
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,IMD GFS,115.6,1,3,2,736
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,MME mean,64.5,3,14,7,718
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,MME mean,115.6,0,4,2,736
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,MME median,64.5,3,14,5,720
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,MME median,115.6,0,4,1,737
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,Meteo-France ARPEGE,64.5,6,11,12,713
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,Meteo-France ARPEGE,115.6,1,3,6,732
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,NCEP GFS,64.5,7,10,5,720
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,NCEP GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,NCUM-R,64.5,4,13,20,705
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,NCUM-R,115.6,0,4,10,728
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,NOAA AIGFS,64.5,8,9,4,721
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,NOAA AIGFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 2,12 UTC run,2026-12-25T12:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,CMC GDPS,64.5,6,11,19,706
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,CMC GDPS,115.6,1,3,9,729
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,CMC GDPS,204.5,0,0,5,737
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,ECMWF AIFS,64.5,3,14,5,720
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,ECMWF AIFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,ECMWF IFS,64.5,1,16,5,720
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,ECMWF IFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,IMD GFS,64.5,5,12,10,715
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,IMD GFS,115.6,1,3,4,734
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,MME mean,64.5,3,14,7,718
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,MME mean,115.6,0,4,2,736
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,MME median,64.5,4,13,5,720
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,MME median,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,Meteo-France ARPEGE,64.5,5,12,9,716
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,Meteo-France ARPEGE,115.6,1,3,5,733
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,NCEP GFS,64.5,9,8,6,719
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,NCEP GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,NCUM-G,64.5,1,16,22,703
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,NCUM-G,115.6,0,4,2,736
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,NCUM-R,64.5,4,13,21,704
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,NCUM-R,115.6,0,4,11,727
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,NOAA AIGFS,64.5,13,4,5,720
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,NOAA AIGFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 3,00 UTC run,2026-12-25T00:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,CMC GDPS,64.5,8,9,16,709
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,CMC GDPS,115.6,2,2,9,729
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,CMC GDPS,204.5,0,0,5,737
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,ECMWF AIFS,64.5,2,15,5,720
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,ECMWF AIFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,ECMWF IFS,64.5,1,16,4,721
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,ECMWF IFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,IMD GFS,64.5,12,5,9,716
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,IMD GFS,115.6,2,2,6,732
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,MME mean,64.5,5,12,6,719
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,MME mean,115.6,1,3,3,735
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,MME median,64.5,5,12,5,720
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,MME median,115.6,0,4,1,737
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,Meteo-France ARPEGE,64.5,5,12,7,718
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,Meteo-France ARPEGE,115.6,1,3,5,733
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,NCEP GFS,64.5,10,7,5,720
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,NCEP GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,max,Day 3,12 UTC run,2026-12-24T12:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,CMC GDPS,64.5,1,16,3,722
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,CMC GDPS,115.6,1,3,0,738
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,CMC GDPS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,ECMWF AIFS,64.5,0,17,0,725
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,ECMWF AIFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,ECMWF IFS,64.5,0,17,1,724
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,ECMWF IFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,IMD GFS,64.5,0,17,0,725
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,IMD GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,MME mean,64.5,0,17,1,724
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,MME mean,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,MME median,64.5,0,17,1,724
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,MME median,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,Meteo-France ARPEGE,64.5,1,16,4,721
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,Meteo-France ARPEGE,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,NCEP GFS,64.5,0,17,1,724
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,NCEP GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,NCUM-G,64.5,1,16,1,724
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,NCUM-G,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,NCUM-R,64.5,1,16,2,723
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,NCUM-R,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,NOAA AIGFS,64.5,2,15,3,722
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,NOAA AIGFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,00 UTC run,2026-12-27T00:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,CMC GDPS,64.5,1,16,4,721
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,CMC GDPS,115.6,1,3,2,736
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,CMC GDPS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,ECMWF AIFS,64.5,0,17,0,725
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,ECMWF AIFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,ECMWF IFS,64.5,0,17,1,724
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,ECMWF IFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,IMD GFS,64.5,0,17,0,725
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,IMD GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,MME mean,64.5,0,17,1,724
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,MME mean,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,MME median,64.5,0,17,1,724
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,MME median,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,Meteo-France ARPEGE,64.5,2,15,4,721
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,Meteo-France ARPEGE,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,NCEP GFS,64.5,1,16,1,724
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,NCEP GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,NCUM-R,64.5,1,16,1,724
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,NCUM-R,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,NOAA AIGFS,64.5,3,14,3,722
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,NOAA AIGFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 1,12 UTC run,2026-12-26T12:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,CMC GDPS,64.5,1,16,6,719
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,CMC GDPS,115.6,1,3,1,737
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,CMC GDPS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,ECMWF AIFS,64.5,0,17,1,724
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,ECMWF AIFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,ECMWF IFS,64.5,0,17,4,721
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,ECMWF IFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,IMD GFS,64.5,0,17,0,725
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,IMD GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,MME mean,64.5,1,16,3,722
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,MME mean,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,MME median,64.5,0,17,2,723
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,MME median,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,Meteo-France ARPEGE,64.5,1,16,7,718
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,Meteo-France ARPEGE,115.6,1,3,3,735
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,NCEP GFS,64.5,3,14,1,724
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,NCEP GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,NCUM-G,64.5,0,17,1,724
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,NCUM-G,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,NOAA AIGFS,64.5,4,13,3,722
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,NOAA AIGFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,00 UTC run,2026-12-26T00:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,CMC GDPS,64.5,2,15,8,717
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,CMC GDPS,115.6,1,3,1,737
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,CMC GDPS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,ECMWF AIFS,64.5,0,17,1,724
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,ECMWF AIFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,ECMWF IFS,64.5,0,17,1,724
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,ECMWF IFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,IMD GFS,64.5,1,16,2,723
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,IMD GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,MME mean,64.5,0,17,3,722
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,MME mean,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,MME median,64.5,0,17,1,724
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,MME median,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,Meteo-France ARPEGE,64.5,3,14,6,719
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,Meteo-France ARPEGE,115.6,1,3,3,735
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,NCEP GFS,64.5,2,15,3,722
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,NCEP GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,NCUM-R,64.5,1,16,4,721
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,NCUM-R,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,NOAA AIGFS,64.5,4,13,3,722
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,NOAA AIGFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 2,12 UTC run,2026-12-25T12:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,CMC GDPS,64.5,1,16,7,718
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,CMC GDPS,115.6,1,3,2,736
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,CMC GDPS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,ECMWF AIFS,64.5,0,17,3,722
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,ECMWF AIFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,ECMWF IFS,64.5,0,17,1,724
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,ECMWF IFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,IMD GFS,64.5,2,15,4,721
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,IMD GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,MME mean,64.5,1,16,3,722
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,MME mean,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,MME median,64.5,0,17,2,723
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,MME median,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,Meteo-France ARPEGE,64.5,2,15,5,720
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,Meteo-France ARPEGE,115.6,0,4,2,736
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,NCEP GFS,64.5,4,13,3,722
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,NCEP GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,NCUM-G,64.5,0,17,7,718
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,NCUM-G,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,NCUM-R,64.5,1,16,8,717
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,NCUM-R,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,NOAA AIGFS,64.5,9,8,4,721
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,NOAA AIGFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 3,00 UTC run,2026-12-25T00:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,CMC GDPS,64.5,2,15,7,718
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,CMC GDPS,115.6,1,3,1,737
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,CMC GDPS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,ECMWF AIFS,64.5,0,17,3,722
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,ECMWF AIFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,ECMWF IFS,64.5,0,17,1,724
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,ECMWF IFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,IMD GFS,64.5,7,10,3,722
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,IMD GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,MME mean,64.5,1,16,3,722
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,MME mean,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,MME median,64.5,1,16,3,722
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,MME median,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,Meteo-France ARPEGE,64.5,1,16,5,720
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,Meteo-France ARPEGE,115.6,0,4,1,737
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,NCEP GFS,64.5,3,14,3,722
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,NCEP GFS,115.6,0,4,0,738
+2026-12-27,gridded-max,mean,Day 3,12 UTC run,2026-12-24T12:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,CMC GDPS,64.5,6,5,11,720
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,CMC GDPS,115.6,0,1,7,734
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,CMC GDPS,204.5,0,0,2,740
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,ECMWF AIFS,64.5,0,11,0,731
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,ECMWF AIFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,ECMWF IFS,64.5,0,11,5,726
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,ECMWF IFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,IMD GFS,64.5,2,9,4,727
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,IMD GFS,115.6,0,1,2,739
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,MME mean,64.5,2,9,6,725
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,MME mean,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,MME median,64.5,2,9,5,726
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,MME median,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,Meteo-France ARPEGE,64.5,4,7,5,726
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,Meteo-France ARPEGE,115.6,0,1,3,738
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,NCEP GFS,64.5,1,10,4,727
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,NCEP GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,NCUM-G,64.5,1,10,5,726
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,NCUM-G,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,NCUM-R,64.5,2,9,14,717
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,NCUM-R,115.6,0,1,4,737
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,NOAA AIGFS,64.5,4,7,6,725
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,NOAA AIGFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 1,00 UTC run,2026-12-27T00:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,CMC GDPS,64.5,6,5,12,719
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,CMC GDPS,115.6,0,1,9,732
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,CMC GDPS,204.5,0,0,2,740
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,ECMWF AIFS,64.5,0,11,0,731
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,ECMWF AIFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,ECMWF IFS,64.5,0,11,8,723
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,ECMWF IFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,IMD GFS,64.5,1,10,4,727
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,IMD GFS,115.6,0,1,3,738
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,MME mean,64.5,2,9,6,725
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,MME mean,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,MME median,64.5,1,10,5,726
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,MME median,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,Meteo-France ARPEGE,64.5,3,8,7,724
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,Meteo-France ARPEGE,115.6,0,1,4,737
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,NCEP GFS,64.5,1,10,4,727
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,NCEP GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,NCUM-R,64.5,2,9,14,717
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,NCUM-R,115.6,0,1,6,735
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,NOAA AIGFS,64.5,3,8,7,724
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,NOAA AIGFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 1,12 UTC run,2026-12-26T12:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,CMC GDPS,64.5,4,7,16,715
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,CMC GDPS,115.6,0,1,8,733
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,CMC GDPS,204.5,0,0,3,739
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,ECMWF AIFS,64.5,0,11,5,726
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,ECMWF AIFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,ECMWF IFS,64.5,1,10,6,725
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,ECMWF IFS,115.6,0,1,1,740
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,IMD GFS,64.5,3,8,5,726
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,IMD GFS,115.6,0,1,3,738
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,MME mean,64.5,2,9,6,725
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,MME mean,115.6,0,1,1,740
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,MME median,64.5,2,9,6,725
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,MME median,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,Meteo-France ARPEGE,64.5,4,7,13,718
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,Meteo-France ARPEGE,115.6,0,1,5,736
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,NCEP GFS,64.5,2,9,8,723
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,NCEP GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,NCUM-G,64.5,1,10,8,723
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,NCUM-G,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,NOAA AIGFS,64.5,3,8,6,725
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,NOAA AIGFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 2,00 UTC run,2026-12-26T00:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,CMC GDPS,64.5,7,4,25,706
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,CMC GDPS,115.6,0,1,11,730
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,CMC GDPS,204.5,0,0,5,737
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,ECMWF AIFS,64.5,0,11,4,727
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,ECMWF AIFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,ECMWF IFS,64.5,0,11,5,726
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,ECMWF IFS,115.6,0,1,2,739
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,IMD GFS,64.5,4,7,6,725
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,IMD GFS,115.6,0,1,3,738
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,MME mean,64.5,2,9,8,723
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,MME mean,115.6,0,1,2,739
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,MME median,64.5,2,9,6,725
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,MME median,115.6,0,1,1,740
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,Meteo-France ARPEGE,64.5,5,6,13,718
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,Meteo-France ARPEGE,115.6,0,1,7,734
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,NCEP GFS,64.5,3,8,9,722
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,NCEP GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,NCUM-R,64.5,2,9,22,709
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,NCUM-R,115.6,0,1,10,731
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,NOAA AIGFS,64.5,5,6,7,724
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,NOAA AIGFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 2,12 UTC run,2026-12-25T12:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,CMC GDPS,64.5,5,6,20,711
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,CMC GDPS,115.6,0,1,10,731
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,CMC GDPS,204.5,0,0,5,737
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,ECMWF AIFS,64.5,2,9,6,725
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,ECMWF AIFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,ECMWF IFS,64.5,0,11,6,725
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,ECMWF IFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,IMD GFS,64.5,4,7,11,720
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,IMD GFS,115.6,0,1,5,736
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,MME mean,64.5,2,9,8,723
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,MME mean,115.6,0,1,2,739
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,MME median,64.5,3,8,6,725
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,MME median,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,Meteo-France ARPEGE,64.5,4,7,10,721
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,Meteo-France ARPEGE,115.6,0,1,6,735
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,NCEP GFS,64.5,5,6,10,721
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,NCEP GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,NCUM-G,64.5,1,10,22,709
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,NCUM-G,115.6,0,1,2,739
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,NCUM-R,64.5,2,9,23,708
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,NCUM-R,115.6,0,1,11,730
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,NOAA AIGFS,64.5,9,2,9,722
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,NOAA AIGFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 3,00 UTC run,2026-12-25T00:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,CMC GDPS,64.5,7,4,17,714
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,CMC GDPS,115.6,1,0,10,731
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,CMC GDPS,204.5,0,0,5,737
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,ECMWF AIFS,64.5,1,10,6,725
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,ECMWF AIFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,ECMWF IFS,64.5,0,11,5,726
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,ECMWF IFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,IMD GFS,64.5,8,3,13,718
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,IMD GFS,115.6,1,0,7,734
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,MME mean,64.5,4,7,7,724
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,MME mean,115.6,0,1,4,737
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,MME median,64.5,4,7,6,725
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,MME median,115.6,0,1,1,740
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,Meteo-France ARPEGE,64.5,4,7,8,723
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,Meteo-France ARPEGE,115.6,0,1,6,735
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,NCEP GFS,64.5,5,6,10,721
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,NCEP GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,max,Day 3,12 UTC run,2026-12-24T12:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,CMC GDPS,64.5,1,10,3,728
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,CMC GDPS,115.6,0,1,1,740
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,CMC GDPS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,ECMWF AIFS,64.5,0,11,0,731
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,ECMWF AIFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,ECMWF IFS,64.5,0,11,1,730
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,ECMWF IFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,IMD GFS,64.5,0,11,0,731
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,IMD GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,MME mean,64.5,0,11,1,730
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,MME mean,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,MME median,64.5,0,11,1,730
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,MME median,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,Meteo-France ARPEGE,64.5,1,10,4,727
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,Meteo-France ARPEGE,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,NCEP GFS,64.5,0,11,1,730
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,NCEP GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,NCUM-G,64.5,1,10,1,730
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,NCUM-G,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,NCUM-R,64.5,0,11,3,728
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,NCUM-R,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,NOAA AIGFS,64.5,2,9,3,728
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,NOAA AIGFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,00 UTC run,2026-12-27T00:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,CMC GDPS,64.5,1,10,4,727
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,CMC GDPS,115.6,0,1,3,738
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,CMC GDPS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,ECMWF AIFS,64.5,0,11,0,731
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,ECMWF AIFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,ECMWF IFS,64.5,0,11,1,730
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,ECMWF IFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,IMD GFS,64.5,0,11,0,731
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,IMD GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,MME mean,64.5,0,11,1,730
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,MME mean,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,MME median,64.5,0,11,1,730
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,MME median,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,Meteo-France ARPEGE,64.5,2,9,4,727
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,Meteo-France ARPEGE,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,NCEP GFS,64.5,1,10,1,730
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,NCEP GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,NCUM-R,64.5,0,11,2,729
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,NCUM-R,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,NOAA AIGFS,64.5,2,9,4,727
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,NOAA AIGFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 1,12 UTC run,2026-12-26T12:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,CMC GDPS,64.5,1,10,6,725
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,CMC GDPS,115.6,0,1,2,739
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,CMC GDPS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,ECMWF AIFS,64.5,0,11,1,730
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,ECMWF AIFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,ECMWF IFS,64.5,0,11,4,727
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,ECMWF IFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,IMD GFS,64.5,0,11,0,731
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,IMD GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,MME mean,64.5,1,10,3,728
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,MME mean,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,MME median,64.5,0,11,2,729
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,MME median,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,Meteo-France ARPEGE,64.5,1,10,7,724
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,Meteo-France ARPEGE,115.6,0,1,4,737
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,NCEP GFS,64.5,1,10,3,728
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,NCEP GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,NCUM-G,64.5,0,11,1,730
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,NCUM-G,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,NOAA AIGFS,64.5,3,8,4,727
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,NOAA AIGFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,00 UTC run,2026-12-26T00:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,CMC GDPS,64.5,2,9,8,723
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,CMC GDPS,115.6,0,1,2,739
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,CMC GDPS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,ECMWF AIFS,64.5,0,11,1,730
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,ECMWF AIFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,ECMWF IFS,64.5,0,11,1,730
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,ECMWF IFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,IMD GFS,64.5,1,10,2,729
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,IMD GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,MME mean,64.5,0,11,3,728
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,MME mean,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,MME median,64.5,0,11,1,730
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,MME median,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,Meteo-France ARPEGE,64.5,3,8,6,725
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,Meteo-France ARPEGE,115.6,0,1,4,737
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,NCEP GFS,64.5,1,10,4,727
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,NCEP GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,NCUM-R,64.5,0,11,5,726
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,NCUM-R,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,NOAA AIGFS,64.5,3,8,4,727
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,NOAA AIGFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 2,12 UTC run,2026-12-25T12:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,CMC GDPS,64.5,1,10,7,724
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,CMC GDPS,115.6,0,1,3,738
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,CMC GDPS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,ECMWF AIFS,64.5,0,11,3,728
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,ECMWF AIFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,ECMWF IFS,64.5,0,11,1,730
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,ECMWF IFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,IMD GFS,64.5,1,10,5,726
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,IMD GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,MME mean,64.5,1,10,3,728
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,MME mean,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,MME median,64.5,0,11,2,729
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,MME median,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,Meteo-France ARPEGE,64.5,2,9,5,726
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,Meteo-France ARPEGE,115.6,0,1,2,739
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,NCEP GFS,64.5,2,9,5,726
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,NCEP GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,NCEP GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,NCUM-G,64.5,0,11,7,724
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,NCUM-G,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,NCUM-G,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,NCUM-R,64.5,0,11,9,722
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,NCUM-R,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,NCUM-R,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,NOAA AIGFS,64.5,7,4,6,725
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,NOAA AIGFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 3,00 UTC run,2026-12-25T00:00,NOAA AIGFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,CMC GDPS,64.5,2,9,7,724
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,CMC GDPS,115.6,0,1,2,739
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,CMC GDPS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,ECMWF AIFS,64.5,0,11,3,728
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,ECMWF AIFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,ECMWF AIFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,ECMWF IFS,64.5,0,11,1,730
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,ECMWF IFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,ECMWF IFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,IMD GFS,64.5,5,6,5,726
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,IMD GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,IMD GFS,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,MME mean,64.5,1,10,3,728
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,MME mean,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,MME mean,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,MME median,64.5,1,10,3,728
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,MME median,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,MME median,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,Meteo-France ARPEGE,64.5,1,10,5,726
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,Meteo-France ARPEGE,115.6,0,1,1,740
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,Meteo-France ARPEGE,204.5,0,0,0,742
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,NCEP GFS,64.5,2,9,4,727
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,NCEP GFS,115.6,0,1,0,741
+2026-12-27,gridded-mean,mean,Day 3,12 UTC run,2026-12-24T12:00,NCEP GFS,204.5,0,0,0,742
