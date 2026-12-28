@@ -1,0 +1,24 @@
+name: Visibility verification (Delhi IGI)
+
+on:
+  schedule:
+    - cron: "40 6 * * *"     # 12:10 IST, just after the night (18Z-06Z) has ended
+    - cron: "10 10 * * *"    # 15:40 IST, late METARs and the 00Z forecasts
+    - cron: "40 19 * * *"    # 01:10 IST, the 12Z forecasts
+  workflow_dispatch:
+
+permissions:
+  contents: write            # writes verif/ on the branch vis-archive
+
+concurrency:
+  group: vis-verify
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify both models
+        run: python3 vis_verify.py --repo "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"

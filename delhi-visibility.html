@@ -31,15 +31,38 @@
   .card img,.card .ph{display:flex;width:100%;height:150px;object-fit:contain;background:#fff;border-radius:4px;align-items:center;justify-content:center;color:var(--mute);font-size:.85rem}
   .card b{display:block;margin-top:6px;font-size:.92rem}.card small{color:var(--mute)}
   .note{color:var(--mute);font-size:.8rem;margin-top:14px;max-width:90ch}
-  @media (max-width:700px){.wrap{padding:8px}.vtabs button{padding:7px 11px;font-size:.9rem}pre{font-size:10.5px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card img,.card .ph{height:110px}}
+  .chips{display:flex;gap:6px;flex-wrap:wrap}
+  .bar .chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+  #ver .p{margin-bottom:12px}
+  .tw{overflow-x:auto}
+  .vt{border-collapse:collapse;font-size:.86rem;width:100%;font-variant-numeric:tabular-nums}
+  .vt th,.vt td{border-bottom:1px solid var(--line);padding:6px 9px;text-align:right;white-space:nowrap}
+  .vt th{color:var(--mute);font-weight:600;vertical-align:bottom}
+  .vt th:first-child,.vt td:first-child{text-align:left}
+  .vt td.l,.vt th.l{text-align:left}
+  .vt tr.on td{background:#e8f0f9}
+  .vt td button{font:inherit;color:var(--accent);background:none;border:0;padding:2px 0;cursor:pointer;text-decoration:underline}
+  .key{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+  .oc{font-weight:600}.oc::before{display:inline-block;width:1.2em}
+  .oc.h::before{content:"✓";color:#006c10}.oc.m::before{content:"✗";color:#b3261e}.oc.f::before{content:"!";color:#9a5b00}.oc.c::before{content:"–";color:var(--mute)}
+  .cap{color:var(--mute);font-size:.84rem;margin:0 0 8px;max-width:95ch}
+  .few{background:#fff6dd;border:1px solid #e8cf8a;border-radius:6px;padding:7px 10px;font-size:.86rem;margin:0 0 10px}
+  .leg{display:flex;gap:6px 18px;flex-wrap:wrap;font-size:.84rem;margin:0 0 4px}
+  #plot{position:relative}#plot svg{display:block;width:100%;height:auto}#plot text{font:11px system-ui,sans-serif;fill:#586573}
+  #tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);box-shadow:0 2px 8px #0002;border-radius:6px;padding:6px 9px;font-size:.8rem;white-space:nowrap}
+  #tip b{display:block}
+  details{margin-top:8px;font-size:.86rem}summary{cursor:pointer;color:var(--mute)}
+  [hidden]{display:none!important}
+  @media (max-width:700px){.wrap{padding:8px}.vtabs button{padding:7px 8px;font-size:.8rem;margin-right:3px}pre{font-size:10.5px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card img,.card .ph{height:110px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav class="vtabs" role="group" aria-label="Visibility model">
-    <button data-k="det">Deterministic Model</button><button data-k="ens">Ensemble Model</button>
+    <button data-k="det">Deterministic Model</button><button data-k="ens">Ensemble Model</button><button data-k="ver">Verification</button>
   </nav>
   <div class="icbar"><div class="ic" id="ic">Delhi IGI Airport (VIDP)</div><div class="icsub" id="sub"></div></div>
+  <div id="runs">
   <div class="bar"><button id="older">◀ Older</button><select id="run" aria-label="Run"></select><button id="newer">Newer ▶</button><span id="info"></span></div>
   <div class="grid">
     <section class="p"><h2 id="ct"></h2><div id="chart"></div></section>
@@ -48,8 +71,139 @@
   <h2 class="arc" id="at"></h2>
   <div class="bar"><select id="month" aria-label="Archive month"></select></div>
   <div class="cards" id="cards"></div>
+  </div>
+  <div id="ver" hidden>
+    <div class="bar"><select id="vg" aria-label="Forecast"></select><select id="vp" aria-label="Period"></select><span class="chips" id="ve" role="group" aria-label="Fog class"></span></div>
+    <div id="vfew"></div>
+    <section class="p"><h2 id="vst"></h2><p class="cap" id="vsc"></p><div class="tw" id="vs"></div></section>
+    <section class="p"><h2>Lowest visibility of the night</h2><p class="cap">The forecast is the model's median night minimum. Bias is forecast minus observed, so a negative bias means too much fog.</p><div class="tw" id="vm"></div></section>
+    <section class="p"><h2 id="vct"></h2><div class="leg" id="vleg"></div><div id="plot"></div><details><summary>Hourly values</summary><div class="tw" id="vh"></div></details></section>
+    <section class="p"><h2>Night by night</h2><p class="cap" id="vnc"></p><div class="tw" id="vn"></div></section>
+    <p class="note" id="vnote"></p>
+  </div>
   <p class="note">Experimental model guidance for Palam / IGI Airport (VIDP), not an official IMD forecast. Run times are UTC (Z); 00Z = 05:30 IST, 12Z = 17:30 IST. Fog classes by visibility: very dense 0–50 m, dense &lt;200 m, moderate &lt;500 m, fog &lt;1000 m.</p>
 </div>
+<script>
+/* Verification sub-tab. verif/verif.json (written by vis_verify.py) holds the observed nights and the forecasts;
+   every score is computed here, for the period, run and fog class that are selected. */
+(function(){
+  const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], NS='http://www.w3.org/2000/svg';
+  const EV=['0–50 m','< 200 m','< 500 m','< 1000 m'], hit=[v=>v<=50,v=>v<200,v=>v<500,v=>v<1000];
+  const MOD={det:['Deterministic','#257de0'],ens:['Ensemble','#f47230']}, INK='#14202b';
+  const GR=[['12','0','12Z run, coming night (6–18 h ahead)'],['00','0','00Z run, coming night (18–30 h ahead)'],
+            ['12','1','12Z run, second night (30–42 h ahead)'],['00','1','00Z run, second night (42–54 h ahead)'],['12','2','12Z run, third night (54–66 h ahead)']];
+  const g=id=>document.getElementById(id), FEW=30;
+  const h=(t,p,...c)=>{const e=document.createElement(t);for(const a in p||{})a in e?e[a]=p[a]:e.setAttribute(a,p[a]);e.append(...c.filter(x=>x!=null));return e};
+  let D=null, busy=false, grp=0, per='all', ev=3, night=null;
+  const day=(n,d)=>{const t=new Date(n+'T00:00Z');t.setUTCDate(t.getUTCDate()+d);return t.toISOString().slice(0,10)};
+  const nlab=n=>{const a=day(n,-1);return `${a.slice(8)}/${n.slice(8)} ${MON[+n.slice(5,7)-1]} ${n.slice(0,4)}`};
+  const utc=t=>`${+t.slice(8,10)} ${MON[+t.slice(5,7)-1]} ${t.slice(0,4)}, ${t.slice(11,16)}Z`;
+  const pc=x=>isFinite(x)?Math.round(100*x)+' %':'–', f2=x=>isFinite(x)?x.toFixed(2):'–', mean=a=>a.reduce((s,x)=>s+x,0)/a.length;
+  const m=v=>v==null?'–':v>=10000?'≥ 10 km':v+' m', key=c=>h('span',{className:'key',style:'background:'+c});
+  function table(head,rows){
+    return h('table',{className:'vt'},h('thead',{},h('tr',{},...head.map(x=>Array.isArray(x)?h('th',{className:x[1]},x[0]):h('th',{},x)))),
+      h('tbody',{},...rows.map(r=>r instanceof Node?r:h('tr',{},...r.map(x=>x instanceof HTMLTableCellElement?x:h('td',{},x))))));
+  }
+  function cont(prs){           // [[forecast yes/no, observed yes/no], ...]
+    let a=0,b=0,c=0,d=0; prs.forEach(([f,o])=>{f?(o?a++:b++):(o?c++:d++)});
+    return {a,b,c,d,pod:a/(a+c),far:b/(a+b),csi:a/(a+b+c)};
+  }
+  function render(){
+    const [run,kk]=GR[grp], obs=Object.fromEntries(D.nights.map(x=>[x.n,x]));
+    const F={det:{},ens:{}}; D.fc.forEach(x=>{if(x.ic.slice(8)===run&&x.k===+kk&&(per==='all'||x.n.startsWith(per)))F[x.m][x.n]=x});
+    const all=[...new Set([...Object.keys(F.det),...Object.keys(F.ens)])].sort().reverse();
+    const done=n=>obs[n]&&obs[n].min!=null, one=kk!=='0', ms=one?['ens']:['det','ens'];
+    const ns=all.filter(n=>done(n)&&ms.every(x=>F[x][n]));            // the same nights for both models
+    const nev=ns.filter(n=>hit[ev](obs[n].min)).length, lag=+kk+(run==='12'?1:2);
+    const prev=n=>{const o=obs[day(n,-lag)];return o&&o.min!=null?o.min:null};
+    g('vfew').replaceChildren(ns.length<FEW?h('p',{className:'few'},`Only ${ns.length} night${ns.length===1?' is':'s are'} verified for this selection. Scores from fewer than about ${FEW} nights change a lot from night to night, so do not rank the models on them yet.`):'');
+    g('vst').textContent=`Fog alerts, visibility ${EV[ev]}`;
+    g('vsc').textContent=ns.length?`${ns.length} night${ns.length===1?'':'s'}${one?'':' with both models'}; visibility ${EV[ev]} was observed on ${nev}. An alert counts when the model's own alert was on in its bulletin.`+(one?' The deterministic model forecasts the coming night only.':''):'';
+    const no=t=>h('div',{className:'none'},t);
+    if(!ns.length){g('vs').replaceChildren(no('No night is verified for this selection yet.'));g('vm').replaceChildren(no('No night is verified for this selection yet.'))}
+    else{
+      const O=n=>hit[ev](obs[n].min)?1:0, bc=mean(ns.map(n=>(obs[n].c[ev]-O(n))**2));
+      const row=(name,c,k,bs)=>[h('td',{},c?key(c):null,name),...(k?[k.a,k.c,k.b,k.d,pc(k.pod),pc(k.far),pc(k.csi)]:['–','–','–','–','–','–','–']).map(String),bs==null?'–':f2(bs),bs==null||c==null?'–':f2(1-bs/bc)];
+      const rows=ms.map(x=>row(MOD[x][0],MOD[x][1],cont(ns.map(n=>[F[x][n].a[ev],O(n)])),mean(ns.map(n=>(F[x][n].p[ev]/100-O(n))**2))));
+      const pn=ns.filter(n=>prev(n)!=null);
+      if(pn.length)rows.push(row('Persistence'+(pn.length<ns.length?` (${pn.length} nights)`:''),null,cont(pn.map(n=>[hit[ev](prev(n)),O(n)])),null));
+      rows.push(row('Climatology',null,null,bc));
+      g('vs').replaceChildren(table(['Forecast','Hits','Misses','False alarms','Correct “no”','POD','FAR','CSI','Brier score','Brier skill'],rows));
+      const mr=(name,c,l,f,q)=>{const e=l.map(n=>f(n)-obs[n].min),b=Math.round(mean(e));
+        return [h('td',{},c?key(c):null,name),Math.round(mean(e.map(Math.abs)))+' m',(b>0?'+':b<0?'−':'')+Math.abs(b)+' m',q?`${l.filter(n=>q(n)[0]<=obs[n].min&&obs[n].min<=q(n)[2]).length} of ${l.length}`:'–']};
+      const r2=ms.map(x=>mr(MOD[x][0],MOD[x][1],ns,n=>F[x][n].q[1],n=>F[x][n].q));
+      if(pn.length)r2.push(mr('Persistence'+(pn.length<ns.length?` (${pn.length} nights)`:''),null,pn,prev));
+      g('vm').replaceChildren(table(['Forecast','Mean absolute error','Bias','Observed within 10–90 % range'],r2));
+    }
+    // night by night
+    const oc=(x,n)=>{if(!x)return h('span',{},'no run');const f=x.a[ev];
+      if(!done(n))return h('span',{className:'oc '+(f?'f':'c')},f?'Alert':'No alert');
+      const o=hit[ev](obs[n].min);return h('span',{className:'oc '+(f?(o?'h':'f'):(o?'m':'c'))},f?(o?'Hit':'False alarm'):(o?'Miss':'Correct “no”'))};
+    let late=false;
+    const cells=x=>{if(!x)return ['–','–'];const l=x.pub&&x.pub>day(x.n,-1)+'T18:00Z';late=late||l;return [m(x.q[1])+(l?' *':''),x.p[ev]+' %']};
+    if(!all.includes(night))night=all.find(done)||all[0]||null;
+    g('vn').replaceChildren(all.length?table(['Night','Observed lowest',...ms.flatMap(x=>[MOD[x][0]+' lowest','P('+EV[ev]+')',['Alert result','l']])],all.map(n=>{
+      const b=h('button',{type:'button'},nlab(n)); b.onclick=()=>{night=n;render();g('vct').scrollIntoView({behavior:'smooth',block:'start'})};
+      return h('tr',{className:n===night?'on':''},h('td',{},b),h('td',{},done(n)?m(obs[n].min):obs[n]?'too few reports':'awaited'),
+        ...ms.flatMap(x=>[...cells(F[x][n]).map(t=>h('td',{},t)),h('td',{className:'l'},oc(F[x][n],n))]))})):no('No forecast for this selection.'));
+    g('vnc').textContent=`Result for visibility ${EV[ev]}. Tap a night to see its hourly visibility above.`+(late?' * This run reached the site after the night had begun (18Z, 23:30 IST).':'');
+    chart(obs[night],Object.fromEntries(ms.map(x=>[x,night&&F[x][night]])));
+  }
+  function chart(o,F){
+    const P=g('plot'); P.replaceChildren(); g('vleg').replaceChildren(); g('vh').replaceChildren();
+    if(!night){g('vct').textContent='Hourly visibility';P.append(h('div',{className:'none'},'No night to show.'));return}
+    g('vct').textContent=`Hourly visibility, night ${nlab(night)}`;
+    const S=[]; if(o)S.push(['Observed (METAR)',INK,o.h]);
+    for(const x in F)if(F[x]&&F[x].h)S.push([MOD[x][0]+' (median)',MOD[x][1],F[x].h]);
+    if(!S.length){P.append(h('div',{className:'none'},'The archived bulletins of this night have no hourly values.'));return}
+    S.forEach(s=>g('vleg').append(h('span',{},key(s[1]),s[0])));
+    for(const x in F)if(F[x]&&!F[x].h)g('vleg').append(h('span',{},`${MOD[x][0]}: no hourly values in this bulletin`));
+    if(!o)g('vleg').append(h('span',{},'Observations awaited'));
+    const W=Math.max(320,Math.min(1100,P.clientWidth||760)),H=300,L=52,R=10,T=10,B=38,lo=Math.log10(40),hi=Math.log10(10000);
+    const X=i=>L+(W-L-R)*(i+.5)/13, Y=v=>T+(H-T-B)*(1-(Math.log10(Math.min(10000,Math.max(40,v)))-lo)/(hi-lo));
+    const s=(t,a,x)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(x!=null)e.textContent=x;return e};
+    const v=s('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Observed and forecast hourly visibility; the values are in the table below'});
+    [50,200,500,1000,2000,5000,10000].forEach(t=>v.append(s('line',{x1:L,x2:W-R,y1:Y(t),y2:Y(t),stroke:t===1000?'#8a97a5':'#e4e8ec'}),s('text',{x:L-6,y:Y(t)+4,'text-anchor':'end'},t>=1000?t/1000+' km':t+' m')));
+    const hh=i=>String((18+i)%24).padStart(2,'0');
+    for(let i=0;i<13;i++)if(W>560||i%2===0){v.append(s('text',{x:X(i),y:H-20,'text-anchor':'middle'},hh(i)+'Z'));const t=(18*60+i*60+330)%1440;v.append(s('text',{x:X(i),y:H-6,'text-anchor':'middle'},String(Math.floor(t/60)).padStart(2,'0')+':30'))}
+    const cur=s('line',{y1:T,y2:H-B,stroke:'#8a97a5',visibility:'hidden'}); v.append(cur);
+    S.slice().reverse().forEach(([,c,a])=>{const q=a.map((y,i)=>y==null?null:[X(i),Y(y)]).filter(Boolean);
+      v.append(s('polyline',{points:q.map(z=>z.join()).join(' '),fill:'none',stroke:c,'stroke-width':2,'stroke-linejoin':'round'}));
+      q.forEach(z=>v.append(s('circle',{cx:z[0],cy:z[1],r:4,fill:c,stroke:'#fff','stroke-width':2})))});
+    const tip=h('div',{id:'tip',hidden:true}); P.append(v,tip);
+    const off=()=>{tip.hidden=true;cur.setAttribute('visibility','hidden')};
+    v.onpointermove=v.onpointerdown=e=>{const r=v.getBoundingClientRect(),i=Math.max(0,Math.min(12,Math.floor(((e.clientX-r.left)*W/r.width-L)/((W-L-R)/13))));
+      cur.setAttribute('x1',X(i));cur.setAttribute('x2',X(i));cur.setAttribute('visibility','visible');
+      tip.replaceChildren(h('b',{},hh(i)+'Z'),...S.map(([n,c,a])=>h('div',{},key(c),`${n}: ${m(a[i])}`)));tip.hidden=false;
+      const px=X(i)*r.width/W;tip.style.top='8px';tip.style.left=(px>r.width/2?px-tip.offsetWidth-12:px+12)+'px'};
+    v.onpointerleave=off;
+    g('vh').replaceChildren(table(['UTC',...S.map(x=>x[0])],[...Array(13).keys()].map(i=>[hh(i)+'Z',...S.map(x=>m(x[2][i]))])));
+  }
+  function setup(){
+    g('sub').textContent=`Both models against the VIDP METARs, updated by itself after each night · last change ${utc(D.updated)}`;
+    g('vg').replaceChildren(...GR.map((x,i)=>h('option',{value:i},x[2]))); g('vg').value=grp;
+    const ms=[...new Set(D.fc.map(x=>x.n.slice(0,7)))].sort().reverse();
+    g('vp').replaceChildren(h('option',{value:'all'},'All nights'),...ms.map(x=>h('option',{value:x},`${MON[+x.slice(5)-1]} ${x.slice(0,4)}`)));
+    if(!ms.includes(per))per='all'; g('vp').value=per;
+    g('vg').onchange=()=>{grp=+g('vg').value;render()}; g('vp').onchange=()=>{per=g('vp').value;render()};
+    const chips=()=>g('ve').replaceChildren(...EV.map((t,i)=>{const b=h('button',{type:'button'},t);b.setAttribute('aria-pressed',i===ev);b.onclick=()=>{ev=i;chips();g('ve').children[i].focus();render()};return b}).reverse());
+    chips();
+    g('vnote').textContent='How it is verified. Night = 18Z–06Z (23:30–11:30 IST). The observed lowest visibility is taken from the hourly METARs (the report nearest to each hour, at least 8 of 13 hours), the definition both models were trained on; a short dip between the hours does not count. '
+      +'POD: share of fog nights that had an alert. FAR: share of alerts that were false. CSI: hits as a share of hits, misses and false alarms. Brier score: error of the probability, 0 is perfect. Brier skill: gain over climatology, above 0 is better than climatology, 1 is perfect. '
+      +'Persistence repeats the last night that was over at the run time. Climatology is the Palam frequency for the time of year, 2009–2026. If a run is repeated, its last version is verified. Runs from which only a chart was archived are left out.'
+      +(D.bad.length?` Bulletins that could not be read: ${D.bad.join(', ')}.`:'');
+    render();
+  }
+  window.addEventListener('resize',()=>{if(D&&!g('ver').hidden)render()});
+  window.VIS_VERIFY=function(base){
+    g('ic').textContent='Delhi IGI Airport (VIDP) · forecast verification';
+    if(D){setup();return}
+    g('sub').textContent='Loading…'; if(busy)return; busy=true;
+    fetch(base+'verif/verif.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{D=j;busy=false;if(!g('ver').hidden)setup()})
+      .catch(()=>{busy=false;if(!g('ver').hidden)g('sub').textContent='The verification could not be loaded. Reload the page to try again.'});
+  };
+})();
+</script>
 <script>
 (function(){
   // Charts and bulletins live on the branch vis-archive (written by vis_publish.py). They are read from there
@@ -88,7 +242,9 @@
       c.onclick=()=>{show(runs.indexOf(r));window.scrollTo({top:0,behavior:'smooth'})}; return c}));
   }
   function draw(){
+    const ver=k==='ver'; g('runs').hidden=ver; g('ver').hidden=!ver;
     document.querySelectorAll('.vtabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));
+    if(ver){window.VIS_VERIFY(BASE);return}
     g('sub').textContent=M[k].sub; g('ct').textContent=M[k].gram; g('at').textContent=`${M[k].gram} archive`;
     if(!IDX) return;
     runs=(IDX[k]||[]).slice().sort((a,b)=>b.ic.localeCompare(a.ic));
@@ -104,10 +260,10 @@
   document.querySelectorAll('.vtabs button').forEach(b=>b.onclick=()=>pick(b.dataset.k));
   g('run').onchange=()=>show(runs.findIndex(r=>r.ic===g('run').value));
   g('older').onclick=()=>show(cur+1); g('newer').onclick=()=>show(cur-1); g('month').onchange=cards;
-  window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(M[h]&&h!==k)pick(h)});
-  const h=location.hash.slice(1); pick(M[h]?h:'det');
+  window.addEventListener('hashchange',()=>{const h=location.hash.slice(1);if((M[h]||h==='ver')&&h!==k)pick(h)});
+  const h=location.hash.slice(1); pick(M[h]||h==='ver'?h:'det');
   fetch(BASE+'index.json?t='+Date.now()).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{IDX=j;draw()})
-    .catch(()=>empty('The archive could not be loaded. Reload the page to try again.'));
+    .catch(()=>k==='ver'||empty('The archive could not be loaded. Reload the page to try again.'));
 })();
 </script>
 </body>

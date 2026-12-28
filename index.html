@@ -93,7 +93,7 @@ button{cursor:pointer}button[aria-pressed=true]{background:var(--acc);color:var(
   window.NWP_SHOW=function(k){kind=k;load().then(draw)};
 })();
 (function(){const g=id=>document.getElementById(id),T={ens:'ECMWF Ensemble',mme:'IMD MME',adeck:'A-Deck (JTWC model tracks)',district:'MME District Rainfall Forecast',ensdist:'Ensemble District R/F Probability',subdiv:'Subdivisional Forecast',vis:'Delhi IGI Visibility',verif:'Verification',tverif:'Cyclone track verification',about:'About & technical notes'},K=['ens','mme','adeck','district','ensdist','subdiv','vis','verif','tverif','about'];
- function tab(t){if(t==='archive')t='district';let sv='';if(/^sub-(rain|tmax|tmin)$/.test(t)){sv=t;t='subdiv'}if(/^vis-(det|ens)$/.test(t)){sv=t.slice(4);t='vis'}if(!T[t])t='ens';K.forEach(k=>g('t_'+k).setAttribute('aria-pressed',k===t));g('ttl').textContent=T[t];
+ function tab(t){if(t==='archive')t='district';let sv='';if(/^sub-(rain|tmax|tmin)$/.test(t)){sv=t;t='subdiv'}if(/^vis-(det|ens|ver)$/.test(t)){sv=t.slice(4);t='vis'}if(!T[t])t='ens';K.forEach(k=>g('t_'+k).setAttribute('aria-pressed',k===t));g('ttl').textContent=T[t];
   const d=t==='district'||t==='ensdist'||t==='subdiv'||t==='vis'||t==='verif'||t==='tverif'||t==='about',src=t==='subdiv'?'subdiv-forecast.html'+(sv?'#'+sv:''):t==='vis'?'delhi-visibility.html'+(sv?'#'+sv:''):t==='ensdist'?'ens-district.html':t==='verif'?'verify.html':t==='tverif'?'track-verify.html':t==='about'?'docs.html':'district-rainfall.html';g('nwp').style.display=d?'none':'';g('dist').style.display=d?'':'none';
   if(d){if((g('distf').getAttribute('src')||'').split('#')[0]!==src.split('#')[0]||sv)g('distf').src=src}else window.NWP_SHOW(t);
   if(location.hash.slice(1)!==t)history.replaceState(null,'','#'+t)}
