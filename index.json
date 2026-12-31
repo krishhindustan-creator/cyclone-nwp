@@ -93,6 +93,12 @@
  ],
  "ens": [
   {
+   "ic": "2026123112",
+   "png": true,
+   "txt": true,
+   "v": "d59ec7fd"
+  },
+  {
    "ic": "2026123100",
    "png": true,
    "txt": true,
