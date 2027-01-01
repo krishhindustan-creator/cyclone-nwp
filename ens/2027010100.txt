@@ -1,6 +1,6 @@
 VIDP VISIBILITY FORECAST  RUN 010000Z Jan 2027  (ensemble(obs 33% + gfs 33% + ecmwf 33%))
 Obs at init: 2100 m
-IMD AQ bulletin 2026-12-31 (obs CPCB AQI 213): 30/12 Poor, 31/12 Poor, 01/01 Poor, 02/01 Poor, 03/01 Very Poor; outlook Very Poor to Poor; no observed PM2.5 at run time
+IMD AQ bulletin 2027-01-01 (obs CPCB AQI 246): 01/12 Poor, 31/12 Poor, 01/01 Poor, 02/01 Poor, 03/01 Very Poor, 04/01 Very Poor; outlook Very Poor to Poor; no observed PM2.5 at run time
    Valid UTC         IST Lead  Vis(m)    10-90% (m) P<1km  P<200  P0-50 Alert PM2.5  Category
     01/0100Z     01/0630    1    1491    840-2062      8%     1%     1%   -     120  Mist/haze (1-3 km)
     01/0200Z     01/0730    2    1192    711-1783     13%     2%     1%   -     119  Mist/haze (1-3 km)
@@ -36,12 +36,12 @@ IMD AQ bulletin 2026-12-31 (obs CPCB AQI 213): 30/12 Poor, 31/12 Poor, 01/01 Poo
     03/0000Z     03/0530   48     705    256-1598     47%    10%     8% FOG     198  Shallow fog (500-999 m)
     03/0300Z     03/0830   51     614    263-1260     72%    16%    10% FOG     192  Shallow fog (500-999 m)
     03/0600Z     03/1130   54    1156    850-1835     26%     0%     0%   -     196  Mist/haze (1-3 km)
-    03/0900Z     03/1430   57    2050   1358-2967      1%     0%     0%   -     115  Mist/haze (1-3 km)
-    03/1200Z     03/1730   60    2035   1359-2989      2%     0%     0%   -      90  Mist/haze (1-3 km)
-    03/1500Z     03/2030   63    1545    941-2477     11%     0%     0%   -     115  Mist/haze (1-3 km)
-    03/1800Z     03/2330   66     963    529-1909     39%     1%     1%   -     205  Shallow fog (500-999 m)
-    03/2100Z     04/0230   69     574    144-1762     73%    16%     7% FOG     207  Shallow fog (500-999 m)
-    04/0000Z     04/0530   72     506    100-1483     75%    18%    12% FOG     188  Shallow fog (500-999 m)
+    03/0900Z     03/1430   57    2020   1338-2923      1%     0%     0%   -     118  Mist/haze (1-3 km)
+    03/1200Z     03/1730   60    2035   1359-2989      2%     0%     0%   -      96  Mist/haze (1-3 km)
+    03/1500Z     03/2030   63    1469    895-2356     14%     0%     0%   -     128  Mist/haze (1-3 km)
+    03/1800Z     03/2330   66     900    494-1784     44%     1%     1% FOG     235  Shallow fog (500-999 m)
+    03/2100Z     04/0230   69     574    144-1762     73%    16%     7% FOG     246  Shallow fog (500-999 m)
+    04/0000Z     04/0530   72     506    100-1483     75%    18%    12% FOG     231  Shallow fog (500-999 m)
 
 NIGHT OUTLOOK (23:30-11:30 IST) - probability that the night's MINIMUM visibility is:
          Night  0-50 m   <200 m   <500 m  <1 km    Min vis (10-90%)   Hrs<200 Hrs0-50  Level
