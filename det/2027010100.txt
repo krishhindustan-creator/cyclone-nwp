@@ -1,0 +1,26 @@
+PALAM (VIDP) NIGHT FOG OUTLOOK - independent physics model, 00Z run (no NWP)
+Run 2027-01-01 00Z   Night 18Z 01 Jan - 06Z 02 Jan 2027   (lead 18-30 h; the 12Z run is more reliable)
+
+Probability that the night's minimum visibility falls in each class:
+  Very dense fog (0-50 m)              2 %   (alert at 15 %)
+  Dense fog or worse (<200 m)          5 %   (alert at 25 %)
+  Moderate fog or worse (<500 m)      11 %   (alert at 40 %)
+  Any fog (<1000 m)                   35 %   (alert at 65 %)
+Ensemble night minimum: 1335 m (10-90 %: 1311-1357 m); model Tmin 6.1 C
+00Z: T 8.0 C, Td 5.0 C, wind 3.09 m/s, vis 2100.0 m, PM2.5 117.44 ug/m3; 950 hPa T 12.88 / Td -6.68 C; night so far 2100.0 m
+Note: PM2.5 at 00Z missing: climatology used
+
+Hourly (control run / ensemble median visibility):
+  01 Jan 18Z  T   7.6  Td   3.9  vis   1335 m /   1335 m
+  01 Jan 19Z  T   7.3  Td   3.7  vis   1350 m /   1350 m
+  01 Jan 20Z  T   7.0  Td   3.5  vis   1344 m /   1344 m
+  01 Jan 21Z  T   6.8  Td   3.4  vis   1370 m /   1370 m
+  01 Jan 22Z  T   6.6  Td   3.2  vis   1504 m /   1504 m
+  01 Jan 23Z  T   6.5  Td   3.0  vis   1589 m /   1589 m
+  02 Jan 00Z  T   6.3  Td   2.8  vis   1560 m /   1560 m
+  02 Jan 01Z  T   6.2  Td   2.7  vis   1540 m /   1540 m
+  02 Jan 02Z  T   6.2  Td   2.5  vis   1546 m /   1546 m
+  02 Jan 03Z  T   6.1  Td   2.4  vis   1500 m /   1500 m
+  02 Jan 04Z  T   6.7  Td   2.2  vis   1426 m /   1426 m
+  02 Jan 05Z  T   8.5  Td   2.2  vis   1621 m /   1621 m
+  02 Jan 06Z  T  11.0  Td   2.2  vis   1967 m /   1967 m
