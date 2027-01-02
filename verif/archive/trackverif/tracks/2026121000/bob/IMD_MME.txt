@@ -1,0 +1,2 @@
+#MME-Mean of 2 TIGGE Models (ECMWF,NCUM-R)
+2026121006 1.85  88.10  29.0  1000.5  Ocean

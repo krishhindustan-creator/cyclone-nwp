@@ -1,0 +1,2 @@
+# ECMWF ENS mean, IC 20270101 12Z, positions where >= 10 members track the system
+1 2027011100 3.5 86.3 25 1008
