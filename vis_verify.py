@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Verification of the two Delhi IGI (VIDP) visibility models (tab "Delhi IGI Visibility", sub-tab Verification).
+"""Verification of the Delhi IGI (VIDP) visibility models (tab "Delhi IGI Visibility", sub-tab Verification).
 
     python vis_verify.py                          # uses the token-free public address, needs push access
     python vis_verify.py --dir ../vis-archive     # work on a local copy of the branch, nothing is pushed
 
-Reads every bulletin on the branch vis-archive (det/*.txt, ens/*.txt), downloads the VIDP METARs from the Iowa
+Reads every bulletin on the branch vis-archive (det/*.txt, ens/*.txt, mix/*.txt), downloads the VIDP METARs from the Iowa
 Environmental Mesonet and writes, on the same branch:
     verif/metar.csv    every METAR / SPECI used, kept for ever
     verif/verif.json   observed nights and the forecasts for them; delhi-visibility.html computes the scores
@@ -79,6 +79,17 @@ def parse_ens(txt, init):
     if not out:
         raise ValueError("no night outlook")
     return out
+
+
+def parse_mix(txt, init):
+    """Combined forecast: 12Z run and the 18Z, 21Z, 00Z updates, all for the same night."""
+    f = re.findall(r"^  \S.*?\s(\d+) %\s+\(alert at \d+ %\)(\s+ALERT)?", txt, re.M)
+    q = re.search(r"^Night minimum: (\d+) m \(10-90 %: (\d+)-(\d+) m\)", txt, re.M)
+    n = re.search(r"^Night 18Z \d+ \w+ - 06Z (\d+) (\w{3}) (\d{4})", txt, re.M)
+    if not (len(f) == 4 and q and n):
+        raise ValueError("no probabilities, night minimum or night")
+    return [dict(morning=dt.date(int(n[3]), MONTHS.index(n[2]) + 1, int(n[1])), p=[int(x) for x, _ in f],
+                 a=[int(bool(x)) for _, x in f], q=[int(q[2]), int(q[1]), int(q[3])], h=None)]
 
 
 # ---------------------------------------------------------------- observations
@@ -187,7 +198,7 @@ def published(d):
     """{(model, run): time its bulletin last changed}, from the commits of vis_publish.py."""
     out = {}
     for line in git(d, "log", "--format=%ct %s").stdout.splitlines():
-        m = re.fullmatch(r"(\d+) Visibility (det|ens) (\d{10})", line)
+        m = re.fullmatch(r"(\d+) Visibility (det|ens|mix) (\d{10})", line)
         if m:
             out.setdefault((m[2], m[3]), f"{dt.datetime.fromtimestamp(int(m[1]), dt.timezone.utc):%Y-%m-%dT%H:%MZ}")
     return out
@@ -195,14 +206,14 @@ def published(d):
 
 def build(d, now):
     pub, fc, bad = published(d), [], []
-    for m, parse in (("det", parse_det), ("ens", parse_ens)):
+    for m, parse in (("det", parse_det), ("ens", parse_ens), ("mix", parse_mix)):
         for f in sorted((d / m).glob("*.txt")):
             if not re.fullmatch(r"\d{10}", f.stem):
                 continue
             try:
                 init = dt.datetime.strptime(f.stem, "%Y%m%d%H")
                 for r in parse(f.read_text(encoding="utf-8"), init):
-                    fc.append(dict(m=m, ic=f.stem, k=night_index(init, r["morning"]), n=str(r["morning"]), p=r["p"],
+                    fc.append(dict(m=m, ic=f.stem, k=0 if m == "mix" else night_index(init, r["morning"]), n=str(r["morning"]), p=r["p"],
                                    a=r["a"], q=r["q"], h=r["h"], pub=pub.get((m, f.stem))))
             except (ValueError, IndexError) as e:
                 bad.append(f"{m} {f.stem}")
@@ -238,7 +249,7 @@ def main():
             d = pathlib.Path(t) / "a"
             # the bulletins only: the charts (many MB) stay on the server
             git(t, "clone", "-q", "--filter=blob:none", "--no-checkout", "--single-branch", "-b", BRANCH, a.repo, str(d))
-            git(d, "sparse-checkout", "set", "--no-cone", "/det/*.txt", "/ens/*.txt", "/verif/")
+            git(d, "sparse-checkout", "set", "--no-cone", "/det/*.txt", "/ens/*.txt", "/mix/*.txt", "/verif/")
             git(d, "checkout", "-q", BRANCH)
             build(d, now)
             git(d, "add", "verif")

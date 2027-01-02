@@ -53,13 +53,13 @@
   #tip b{display:block}
   details{margin-top:8px;font-size:.86rem}summary{cursor:pointer;color:var(--mute)}
   [hidden]{display:none!important}
-  @media (max-width:700px){.wrap{padding:8px}.vtabs button{padding:7px 8px;font-size:.8rem;margin-right:3px}pre{font-size:10.5px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card img,.card .ph{height:110px}}
+  @media (max-width:700px){.wrap{padding:8px}.vtabs button span{display:none}.vtabs button{padding:7px 8px;font-size:.8rem;margin-right:3px}pre{font-size:10.5px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.card img,.card .ph{height:110px}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <nav class="vtabs" role="group" aria-label="Visibility model">
-    <button data-k="det">Deterministic Model</button><button data-k="ens">Ensemble Model</button><button data-k="ver">Verification</button>
+    <button data-k="det">Deterministic<span> Model</span></button><button data-k="ens">Ensemble<span> Model</span></button><button data-k="mix">Combined<span> Forecast</span></button><button data-k="ver">Verification</button>
   </nav>
   <div class="icbar"><div class="ic" id="ic">Delhi IGI Airport (VIDP)</div><div class="icsub" id="sub"></div></div>
   <div id="runs">
@@ -89,9 +89,10 @@
 (function(){
   const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], NS='http://www.w3.org/2000/svg';
   const EV=['0–50 m','< 200 m','< 500 m','< 1000 m'], hit=[v=>v<=50,v=>v<200,v=>v<500,v=>v<1000];
-  const MOD={det:['Deterministic','#257de0'],ens:['Ensemble','#f47230']}, INK='#14202b';
+  const MOD={det:['Deterministic','#257de0'],ens:['Ensemble','#f47230'],mix:['Combined','#008300']}, INK='#14202b';
   const GR=[['12','0','12Z run, coming night (6–18 h ahead)'],['00','0','00Z run, coming night (18–30 h ahead)'],
-            ['12','1','12Z run, second night (30–42 h ahead)'],['00','1','00Z run, second night (42–54 h ahead)'],['12','2','12Z run, third night (54–66 h ahead)']];
+            ['12','1','12Z run, second night (30–42 h ahead)'],['00','1','00Z run, second night (42–54 h ahead)'],['12','2','12Z run, third night (54–66 h ahead)'],
+            ['18','0','18Z update of the combined forecast'],['21','0','21Z update of the combined forecast'],['00','0','00Z update of the combined forecast',1]];
   const g=id=>document.getElementById(id), FEW=30;
   const h=(t,p,...c)=>{const e=document.createElement(t);for(const a in p||{})a in e?e[a]=p[a]:e.setAttribute(a,p[a]);e.append(...c.filter(x=>x!=null));return e};
   let D=null, busy=false, grp=0, per='all', ev=3, night=null;
@@ -109,22 +110,23 @@
     return {a,b,c,d,pod:a/(a+c),far:b/(a+b),csi:a/(a+b+c)};
   }
   function render(){
-    const [run,kk]=GR[grp], obs=Object.fromEntries(D.nights.map(x=>[x.n,x]));
-    const F={det:{},ens:{}}; D.fc.forEach(x=>{if(x.ic.slice(8)===run&&x.k===+kk&&(per==='all'||x.n.startsWith(per)))F[x.m][x.n]=x});
-    const all=[...new Set([...Object.keys(F.det),...Object.keys(F.ens)])].sort().reverse();
-    const done=n=>obs[n]&&obs[n].min!=null, one=kk!=='0', ms=one?['ens']:['det','ens'];
+    const [run,kk,,upd]=GR[grp], late0=upd||run==='18'||run==='21', obs=Object.fromEntries(D.nights.map(x=>[x.n,x]));
+    const F={det:{},ens:{},mix:{}}; D.fc.forEach(x=>{if((run!=='00'||(x.m==='mix')===!!upd)&&x.ic.slice(8)===run&&x.k===+kk&&(per==='all'||x.n.startsWith(per)))F[x.m][x.n]=x});
+    const all=[...new Set(Object.values(F).flatMap(Object.keys))].sort().reverse();
+    const done=n=>obs[n]&&obs[n].min!=null, one=kk!=='0'||late0, ms=late0?['mix']:one?['ens']:['det','ens'];
     const ns=all.filter(n=>done(n)&&ms.every(x=>F[x][n]));            // the same nights for both models
-    const nev=ns.filter(n=>hit[ev](obs[n].min)).length, lag=+kk+(run==='12'?1:2);
+    const nev=ns.filter(n=>hit[ev](obs[n].min)).length, lag=+kk+(run==='00'&&!upd?2:1), mx=run==='12'&&kk==='0'?ns.filter(n=>F.mix[n]):[];
     const prev=n=>{const o=obs[day(n,-lag)];return o&&o.min!=null?o.min:null};
     g('vfew').replaceChildren(ns.length<FEW?h('p',{className:'few'},`Only ${ns.length} night${ns.length===1?' is':'s are'} verified for this selection. Scores from fewer than about ${FEW} nights change a lot from night to night, so do not rank the models on them yet.`):'');
     g('vst').textContent=`Fog alerts, visibility ${EV[ev]}`;
-    g('vsc').textContent=ns.length?`${ns.length} night${ns.length===1?'':'s'}${one?'':' with both models'}; visibility ${EV[ev]} was observed on ${nev}. An alert counts when the model's own alert was on in its bulletin.`+(one?' The deterministic model forecasts the coming night only.':''):'';
+    g('vsc').textContent=ns.length?`${ns.length} night${ns.length===1?'':'s'}${one?'':' with both models'}; visibility ${EV[ev]} was observed on ${nev}. An alert counts when the model's own alert was on in its bulletin.`+(late0?' An update knows the METARs up to its hour: fog already reported by then counts as a hit, so these scores are not comparable with those of the 12Z run.':one?' The deterministic model forecasts the coming night only.':'')+(mx.length&&mx.length<ns.length?` The combined forecast is newer: it is scored on its own ${mx.length} night${mx.length===1?'':'s'}, so its row cannot be compared with the others yet.`:''):'';
     const no=t=>h('div',{className:'none'},t);
     if(!ns.length){g('vs').replaceChildren(no('No night is verified for this selection yet.'));g('vm').replaceChildren(no('No night is verified for this selection yet.'))}
     else{
       const O=n=>hit[ev](obs[n].min)?1:0, bc=mean(ns.map(n=>(obs[n].c[ev]-O(n))**2));
-      const row=(name,c,k,bs)=>[h('td',{},c?key(c):null,name),...(k?[k.a,k.c,k.b,k.d,pc(k.pod),pc(k.far),pc(k.csi)]:['–','–','–','–','–','–','–']).map(String),bs==null?'–':f2(bs),bs==null||c==null?'–':f2(1-bs/bc)];
+      const row=(name,c,k,bs,b0=bc)=>[h('td',{},c?key(c):null,name),...(k?[k.a,k.c,k.b,k.d,pc(k.pod),pc(k.far),pc(k.csi)]:['–','–','–','–','–','–','–']).map(String),bs==null?'–':f2(bs),bs==null||c==null?'–':f2(1-bs/b0)];
       const rows=ms.map(x=>row(MOD[x][0],MOD[x][1],cont(ns.map(n=>[F[x][n].a[ev],O(n)])),mean(ns.map(n=>(F[x][n].p[ev]/100-O(n))**2))));
+      if(mx.length)rows.push(row(MOD.mix[0]+(mx.length<ns.length?` (${mx.length} night${mx.length===1?'':'s'})`:''),MOD.mix[1],cont(mx.map(n=>[F.mix[n].a[ev],O(n)])),mean(mx.map(n=>(F.mix[n].p[ev]/100-O(n))**2)),mean(mx.map(n=>(obs[n].c[ev]-O(n))**2))));
       const pn=ns.filter(n=>prev(n)!=null);
       if(pn.length)rows.push(row('Persistence'+(pn.length<ns.length?` (${pn.length} nights)`:''),null,cont(pn.map(n=>[hit[ev](prev(n)),O(n)])),null));
       rows.push(row('Climatology',null,null,bc));
@@ -132,6 +134,7 @@
       const mr=(name,c,l,f,q)=>{const e=l.map(n=>f(n)-obs[n].min),b=Math.round(mean(e));
         return [h('td',{},c?key(c):null,name),Math.round(mean(e.map(Math.abs)))+' m',(b>0?'+':b<0?'−':'')+Math.abs(b)+' m',q?`${l.filter(n=>q(n)[0]<=obs[n].min&&obs[n].min<=q(n)[2]).length} of ${l.length}`:'–']};
       const r2=ms.map(x=>mr(MOD[x][0],MOD[x][1],ns,n=>F[x][n].q[1],n=>F[x][n].q));
+      if(mx.length)r2.push(mr(MOD.mix[0]+(mx.length<ns.length?` (${mx.length} night${mx.length===1?'':'s'})`:''),MOD.mix[1],mx,n=>F.mix[n].q[1],n=>F.mix[n].q));
       if(pn.length)r2.push(mr('Persistence'+(pn.length<ns.length?` (${pn.length} nights)`:''),null,pn,prev));
       g('vm').replaceChildren(table(['Forecast','Mean absolute error','Bias','Observed within 10–90 % range'],r2));
     }
@@ -140,12 +143,13 @@
       if(!done(n))return h('span',{className:'oc '+(f?'f':'c')},f?'Alert':'No alert');
       const o=hit[ev](obs[n].min);return h('span',{className:'oc '+(f?(o?'h':'f'):(o?'m':'c'))},f?(o?'Hit':'False alarm'):(o?'Miss':'Correct “no”'))};
     let late=false;
-    const cells=x=>{if(!x)return ['–','–'];const l=x.pub&&x.pub>day(x.n,-1)+'T18:00Z';late=late||l;return [m(x.q[1])+(l?' *':''),x.p[ev]+' %']};
+    const cells=x=>{if(!x)return ['–','–'];const l=!late0&&x.pub&&x.pub>day(x.n,-1)+'T18:00Z';late=late||l;return [m(x.q[1])+(l?' *':''),x.p[ev]+' %']};
     if(!all.includes(night))night=all.find(done)||all[0]||null;
-    g('vn').replaceChildren(all.length?table(['Night','Observed lowest',...ms.flatMap(x=>[MOD[x][0]+' lowest','P('+EV[ev]+')',['Alert result','l']])],all.map(n=>{
+    const mt=late0||!all.some(n=>F.mix[n])||run!=='12'||kk!=='0'?ms:[...ms,'mix'];
+    g('vn').replaceChildren(all.length?table(['Night','Observed lowest',...mt.flatMap(x=>[MOD[x][0]+' lowest','P('+EV[ev]+')',['Alert result','l']])],all.map(n=>{
       const b=h('button',{type:'button'},nlab(n)); b.onclick=()=>{night=n;render();g('vct').scrollIntoView({behavior:'smooth',block:'start'})};
       return h('tr',{className:n===night?'on':''},h('td',{},b),h('td',{},done(n)?m(obs[n].min):obs[n]?'too few reports':'awaited'),
-        ...ms.flatMap(x=>[...cells(F[x][n]).map(t=>h('td',{},t)),h('td',{className:'l'},oc(F[x][n],n))]))})):no('No forecast for this selection.'));
+        ...mt.flatMap(x=>[...cells(F[x][n]).map(t=>h('td',{},t)),h('td',{className:'l'},oc(F[x][n],n))]))})):no('No forecast for this selection.'));
     g('vnc').textContent=`Result for visibility ${EV[ev]}. Tap a night to see its hourly visibility above.`+(late?' * This run reached the site after the night had begun (18Z, 23:30 IST).':'');
     chart(obs[night],Object.fromEntries(ms.map(x=>[x,night&&F[x][night]])));
   }
@@ -157,7 +161,7 @@
     for(const x in F)if(F[x]&&F[x].h)S.push([MOD[x][0]+' (median)',MOD[x][1],F[x].h]);
     if(!S.length){P.append(h('div',{className:'none'},'The archived bulletins of this night have no hourly values.'));return}
     S.forEach(s=>g('vleg').append(h('span',{},key(s[1]),s[0])));
-    for(const x in F)if(F[x]&&!F[x].h)g('vleg').append(h('span',{},`${MOD[x][0]}: no hourly values in this bulletin`));
+    for(const x in F)if(F[x]&&!F[x].h&&x!=='mix')g('vleg').append(h('span',{},`${MOD[x][0]}: no hourly values in this bulletin`));
     if(!o)g('vleg').append(h('span',{},'Observations awaited'));
     const W=Math.max(320,Math.min(1100,P.clientWidth||760)),H=300,L=52,R=10,T=10,B=38,lo=Math.log10(40),hi=Math.log10(10000);
     const X=i=>L+(W-L-R)*(i+.5)/13, Y=v=>T+(H-T-B)*(1-(Math.log10(Math.min(10000,Math.max(40,v)))-lo)/(hi-lo));
@@ -180,8 +184,8 @@
     g('vh').replaceChildren(table(['UTC',...S.map(x=>x[0])],[...Array(13).keys()].map(i=>[hh(i)+'Z',...S.map(x=>m(x[2][i]))])));
   }
   function setup(){
-    g('sub').textContent=`Both models against the VIDP METARs, updated by itself after each night · last change ${utc(D.updated)}`;
-    g('vg').replaceChildren(...GR.map((x,i)=>h('option',{value:i},x[2]))); g('vg').value=grp;
+    g('sub').textContent=`The forecasts against the VIDP METARs, updated by itself after each night · last change ${utc(D.updated)}`;
+    g('vg').replaceChildren(...GR.map((x,i)=>i>4&&!D.fc.some(f=>f.m==='mix'&&f.ic.slice(8)===x[0])?null:h('option',{value:i},x[2])).filter(Boolean)); g('vg').value=grp;
     const ms=[...new Set(D.fc.map(x=>x.n.slice(0,7)))].sort().reverse();
     g('vp').replaceChildren(h('option',{value:'all'},'All nights'),...ms.map(x=>h('option',{value:x},`${MON[+x.slice(5)-1]} ${x.slice(0,4)}`)));
     if(!ms.includes(per))per='all'; g('vp').value=per;
@@ -210,7 +214,8 @@
   // directly, so a new run shows without waiting for the site to be rebuilt.
   const BASE='https://raw.githubusercontent.com/krishhindustan-creator/cyclone-nwp/vis-archive/';
   const M={det:{gram:'RMC Gram',sub:'Independent physics model for the coming night, driven by observations only (no NWP input)'},
-           ens:{gram:'RMC ENSGram',sub:'Ensemble (blend) of observation-based, GFS and ECMWF visibility models, to T+72 h'}};
+           ens:{gram:'RMC ENSGram',sub:'Ensemble (blend) of observation-based, GFS and ECMWF visibility models, to T+72 h'},
+           mix:{gram:'Combined forecast',sub:'Average of both models at 12Z, then updated with the latest METARs at 18Z, 21Z and 00Z (23:30, 02:30 and 05:30 IST)'}};
   const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
   const g=id=>document.getElementById(id), el=(t,p)=>Object.assign(document.createElement(t),p||{});
   let IDX=null, k='det', runs=[], cur=0, seq=0;

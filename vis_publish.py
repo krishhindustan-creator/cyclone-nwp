@@ -4,7 +4,7 @@
     python vis_publish.py det 2026122512 --chart RMCGram.png    --bulletin bulletin.txt
     python vis_publish.py ens 2026122512 --chart RMCENSGram.png --bulletin bulletin.txt
 
-det = Deterministic Model (RMC Gram), ens = Ensemble Model (RMC ENSGram); the run is YYYYMMDDHH in UTC.
+det = Deterministic Model (RMC Gram), ens = Ensemble Model (RMC ENSGram), mix = Combined forecast; the run is YYYYMMDDHH in UTC.
 Files go to the branch vis-archive (kept for ever) as <model>/<run>.png and .txt, plus index.json, which the
 page reads. Publishing a run again replaces it. Needs only git, with push access to the repository.
 """
@@ -12,7 +12,7 @@ import argparse, datetime, hashlib, json, pathlib, re, shutil, subprocess, sys, 
 
 REPO = "https://github.com/krishhindustan-creator/cyclone-nwp"
 BRANCH = "vis-archive"
-MODELS = ("det", "ens")
+MODELS = ("det", "ens", "mix")
 
 
 def git(d, *a, check=True):
