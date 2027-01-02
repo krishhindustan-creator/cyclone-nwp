@@ -5,23 +5,23 @@ Probability that the night's minimum visibility falls in each class:
   Very dense fog (0-50 m)              2 %   (alert at 20 %)
   Dense fog or worse (<200 m)          3 %   (alert at 28 %)
   Moderate fog or worse (<500 m)       9 %   (alert at 40 %)
-  Any fog (<1000 m)                   34 %   (alert at 50 %)
-Most likely: No fog (>=1000 m) (66 %)
-Ensemble night minimum: 1428 m (10-90 %: 1327-1508 m); model Tmin 10.6 C
-12Z: T 17.0 C, Td 9.0 C, wind 3.6 m/s, vis 3000 m, PM2.5 68 ug/m3; 950 hPa T 16.25 / Td 3.55 C, 925 hPa wind 7.2 m/s; last night min 2100.0 m
-Phase 2 column model (40 levels, TKE, full 12Z sounding): le50 4 %, lt200 5 %, lt500 12 %, lt1000 33 %; night min 1412 m, no fog layer in the control run
+  Any fog (<1000 m)                   35 %   (alert at 50 %)
+Most likely: No fog (>=1000 m) (65 %)
+Ensemble night minimum: 1312 m (10-90 %: 1225-1357 m); model Tmin 10.6 C
+12Z: T 17.0 C, Td 9.0 C, wind 3.6 m/s, vis 3000 m, PM2.5 83 ug/m3; 950 hPa T 16.25 / Td 3.55 C, 925 hPa wind 7.2 m/s; last night min 2100.0 m
+Phase 2 column model (40 levels, TKE, full 12Z sounding): le50 4 %, lt200 6 %, lt500 13 %, lt1000 34 %; night min 1219 m, no fog layer in the control run
 
 Hourly (control run / ensemble median visibility):
-  02 Jan 18Z  T  11.7  Td   9.1  vis   1428 m /   1428 m
-  02 Jan 19Z  T  11.4  Td   9.0  vis   1504 m /   1504 m
-  02 Jan 20Z  T  11.2  Td   9.0  vis   1497 m /   1497 m
-  02 Jan 21Z  T  11.1  Td   8.9  vis   1526 m /   1526 m
-  02 Jan 22Z  T  10.9  Td   8.9  vis   1606 m /   1606 m
-  02 Jan 23Z  T  10.8  Td   8.8  vis   1659 m /   1659 m
-  03 Jan 00Z  T  10.8  Td   8.8  vis   1650 m /   1650 m
-  03 Jan 01Z  T  10.7  Td   8.7  vis   1685 m /   1685 m
-  03 Jan 02Z  T  10.6  Td   8.7  vis   1662 m /   1662 m
-  03 Jan 03Z  T  10.6  Td   8.6  vis   1609 m /   1609 m
-  03 Jan 04Z  T  11.1  Td   8.6  vis   1520 m /   1520 m
-  03 Jan 05Z  T  12.3  Td   8.6  vis   1776 m /   1776 m
-  03 Jan 06Z  T  14.1  Td   8.6  vis   2163 m /   2163 m
+  02 Jan 18Z  T  11.7  Td   9.1  vis   1319 m /   1319 m
+  02 Jan 19Z  T  11.4  Td   9.0  vis   1376 m /   1376 m
+  02 Jan 20Z  T  11.2  Td   9.0  vis   1357 m /   1357 m
+  02 Jan 21Z  T  11.1  Td   8.9  vis   1372 m /   1372 m
+  02 Jan 22Z  T  10.9  Td   8.9  vis   1434 m /   1434 m
+  02 Jan 23Z  T  10.8  Td   8.8  vis   1471 m /   1471 m
+  03 Jan 00Z  T  10.8  Td   8.8  vis   1454 m /   1454 m
+  03 Jan 01Z  T  10.7  Td   8.7  vis   1476 m /   1476 m
+  03 Jan 02Z  T  10.6  Td   8.7  vis   1448 m /   1448 m
+  03 Jan 03Z  T  10.6  Td   8.6  vis   1396 m /   1396 m
+  03 Jan 04Z  T  11.1  Td   8.6  vis   1312 m /   1312 m
+  03 Jan 05Z  T  12.3  Td   8.6  vis   1527 m /   1527 m
+  03 Jan 06Z  T  14.1  Td   8.6  vis   1855 m /   1855 m
