@@ -1,0 +1,27 @@
+PALAM (VIDP) NIGHT FOG OUTLOOK - independent physics model (no NWP)
+Run 2027-01-02 12:00:00 UTC   Night 18Z 02 Jan - 06Z 03 Jan 2027
+
+Probability that the night's minimum visibility falls in each class:
+  Very dense fog (0-50 m)              2 %   (alert at 20 %)
+  Dense fog or worse (<200 m)          3 %   (alert at 28 %)
+  Moderate fog or worse (<500 m)       9 %   (alert at 40 %)
+  Any fog (<1000 m)                   36 %   (alert at 50 %)
+Most likely: No fog (>=1000 m) (64 %)
+Ensemble night minimum: 1197 m (10-90 %: 1149-1238 m); model Tmin 10.6 C
+12Z: T 17.0 C, Td 9.0 C, wind 3.6 m/s, vis 3000 m, PM2.5 93 ug/m3; 950 hPa T 16.25 / Td 3.55 C, 925 hPa wind 7.2 m/s; last night min 2100.0 m
+Phase 2 column model (40 levels, TKE, full 12Z sounding): le50 4 %, lt200 6 %, lt500 13 %, lt1000 36 %; night min 1112 m, no fog layer in the control run
+
+Hourly (control run / ensemble median visibility):
+  02 Jan 18Z  T  11.7  Td   9.1  vis   1251 m /   1251 m
+  02 Jan 19Z  T  11.4  Td   9.0  vis   1297 m /   1297 m
+  02 Jan 20Z  T  11.2  Td   9.0  vis   1273 m /   1273 m
+  02 Jan 21Z  T  11.1  Td   8.9  vis   1281 m /   1281 m
+  02 Jan 22Z  T  10.9  Td   8.9  vis   1332 m /   1332 m
+  02 Jan 23Z  T  10.8  Td   8.8  vis   1362 m /   1362 m
+  03 Jan 00Z  T  10.8  Td   8.8  vis   1341 m /   1341 m
+  03 Jan 01Z  T  10.7  Td   8.7  vis   1357 m /   1357 m
+  03 Jan 02Z  T  10.6  Td   8.7  vis   1328 m /   1328 m
+  03 Jan 03Z  T  10.6  Td   8.6  vis   1276 m /   1276 m
+  03 Jan 04Z  T  11.1  Td   8.6  vis   1197 m /   1197 m
+  03 Jan 05Z  T  12.3  Td   8.6  vis   1390 m /   1390 m
+  03 Jan 06Z  T  14.1  Td   8.6  vis   1684 m /   1684 m
